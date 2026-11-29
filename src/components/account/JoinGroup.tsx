@@ -9,7 +9,8 @@ import { SignInForm } from "./SignInForm";
 import s from "./account.module.css";
 import { request } from "@/lib/api-client";
 
-type Load = { state: "loading" } | { state: "invalid" } | { state: "ready"; groupName: string; name: string; signedIn: boolean };
+type Found = { name: string; addressee?: string };
+type Load = { state: "loading" } | { state: "invalid" } | ({ state: "ready"; signedIn: boolean } & Found);
 
 const COPY = {
   invite: {
@@ -19,8 +20,8 @@ const COPY = {
     invalid: "この招待リンクは使えません",
     invalidText: "期限が切れたか、リンクが途中で切れているかもしれません。送ってくれた人に、もう一度リンクを作ってもらってください。",
     eyebrow: "招待状",
-    heading: (l: { groupName: string }) => `「${l.groupName}」に招待されています`,
-    text: "参加すると、このグループのアルバムを見たり、自分のアルバムを置いたりできます。",
+    heading: (f: Found) => `「${f.name}」に招待されています`,
+    text: () => "参加すると、このグループのアルバムを見たり、自分のアルバムを置いたりできます。",
     action: "参加する",
     busy: "参加しています…",
   },
@@ -31,8 +32,8 @@ const COPY = {
     invalid: "このリンクは使えません",
     invalidText: "もう受け取ったか、期限が切れたかもしれません。送ってくれた人に、もう一度リンクを作ってもらってください。",
     eyebrow: "とどけもの",
-    heading: (l: { name: string }) => `${l.name} へ、アルバムが届いています`,
-    text: "受け取ると「{group}」に入り、あなた宛てのアルバムが棚に並びます。このリンクは一度だけ使えます。",
+    heading: (f: Found) => `${f.addressee} へ、アルバムが届いています`,
+    text: (f: Found) => `受け取ると「${f.name}」に入り、あなた宛てのアルバムが棚に並びます。このリンクは一度だけ使えます。`,
     action: "受け取る",
     busy: "受け取っています…",
   },
@@ -47,16 +48,15 @@ export function JoinGroup({ token, kind = "invite" }: { token: string; kind?: ke
   useEffect(() => {
     void Promise.all([request(c.url(token)), loadMe()]).then(async ([res, me]) => {
       if (!res?.ok) return setLoad({ state: "invalid" });
-      const body = (await res.json()) as { name: string; groupName?: string };
-      setLoad({ state: "ready", groupName: body.groupName ?? body.name, name: body.name, signedIn: me !== null });
+      setLoad({ state: "ready", ...((await res.json()) as Found), signedIn: me !== null });
     });
   }, [token, c]);
 
   const join = async () => {
     setStatus("busy");
     const res = await request(c.url(token), { method: "POST" });
-    if (res?.ok) await Promise.all([refreshMe(), reloadSavedAlbums()]);
     if (!res?.ok) return setStatus("error");
+    await Promise.all([refreshMe(), reloadSavedAlbums()]);
     router.push(routes.shelf);
   };
 
@@ -76,7 +76,7 @@ export function JoinGroup({ token, kind = "invite" }: { token: string; kind?: ke
             <h1 className={s.heading}>{c.heading(load)}</h1>
             {load.signedIn ? (
               <>
-                <p className={s.text}>{c.text.replace("{group}", load.groupName)}</p>
+                <p className={s.text}>{c.text(load)}</p>
                 <button type="button" className={s.primary} onClick={join} disabled={status === "busy"}>
                   {status === "busy" ? c.busy : c.action}
                 </button>

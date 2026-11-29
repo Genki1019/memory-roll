@@ -73,7 +73,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
     db()
       .prepare(
         `SELECT d.group_id AS groupId, d.id, d.name, u.name AS createdBy, CASE WHEN d.expires_at > ? THEN d.expires_at END AS linkExpiresAt
-         FROM addressees d JOIN "user" u ON u.id = d.created_by ORDER BY d.created_at`,
+         FROM addressees d JOIN groups g ON g.id = d.group_id AND g.deleted_at IS NULL JOIN "user" u ON u.id = d.created_by ORDER BY d.created_at`,
       )
       .bind(now)
       .all<AddresseeRow>(),

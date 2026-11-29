@@ -4,11 +4,10 @@ import { useState } from "react";
 import type { AdminOverview } from "@/lib/server/admin";
 import { api, routes } from "@/lib/routes";
 import { request } from "@/lib/api-client";
+import { isoDay } from "@/lib/days";
 import s from "./admin-overview-view.module.css";
 
 type Addressee = AdminOverview["groups"][number]["addressees"][number];
-
-const day = (iso: string) => iso.slice(0, 10);
 
 export function GiftLink({ addressee }: { addressee: Addressee }) {
   const [expiresAt, setExpiresAt] = useState(addressee.linkExpiresAt);
@@ -43,7 +42,7 @@ export function GiftLink({ addressee }: { addressee: Addressee }) {
           {addressee.name}
           <span className={s.meta}>
             {" "}
-            {addressee.createdBy} が作成・{expiresAt ? `リンクは${day(expiresAt)}まで` : "リンクなし"}
+            {addressee.createdBy} が作成・{expiresAt ? `リンクは${isoDay(expiresAt)}まで` : "リンクなし"}
           </span>
         </span>
         <span className={s.adminRow}>

@@ -142,7 +142,7 @@ describe("受け取りリンク", () => {
     const aid = await makeAddressee(owner, groupId, "先輩D");
     const token = await tokenFor(aid);
     const res = await as(null, () => gift.GET(request("GET", `/api/gifts/${token}`), params({ token })));
-    expect(await res.json()).toEqual({ name: "先輩D", groupName: "卒業おめでとう" });
+    expect(await res.json()).toEqual({ name: "卒業おめでとう", addressee: "先輩D" });
   });
 
   it("受け取ると、メンバーになり、自分宛てとみんな宛てだけが見える。リンクは一度だけ", async () => {

@@ -51,8 +51,9 @@ export function SendSheet({ value, mode, busy, failed, onChange, onSend, onClose
     };
   }, [groupId, useAddressees]);
 
-  const others = members && members !== "error" && members.groupId === groupId ? members.list.filter((m) => m.id !== me?.user.id) : null;
-  const addressees = members && members !== "error" && members.groupId === groupId ? members.addressees : [];
+  const current = members !== "error" && members?.groupId === groupId ? members : null;
+  const others = current ? current.list.filter((m) => m.id !== me?.user.id) : null;
+  const addressees = current?.addressees ?? [];
   const toggle = (id: string) =>
     onChange({ ...value, to: value.to.includes(id) ? value.to.filter((t) => t !== id) : [...value.to, id] });
   const ready = groupId !== null && (value.audience === "group" || value.to.length > 0);

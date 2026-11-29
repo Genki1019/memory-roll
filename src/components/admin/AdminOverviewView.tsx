@@ -3,9 +3,8 @@ import page from "@/components/account/account.module.css";
 import { AdminList } from "./AdminList";
 import { AddresseeSwitch } from "./AddresseeSwitch";
 import { GiftLink } from "./GiftLink";
+import { isoDay } from "@/lib/days";
 import s from "./admin-overview-view.module.css";
-
-const day = (iso: string) => iso.slice(0, 10);
 
 export function AdminOverviewView({ overview, me }: { overview: AdminOverview; me: string }) {
   return (
@@ -36,7 +35,7 @@ export function AdminOverviewView({ overview, me }: { overview: AdminOverview; m
                       {m.role === "owner" ? <span className={s.badge}>作成者</span> : null}
                     </td>
                     <td className={s.mail}>{m.email}</td>
-                    <td>{day(m.joinedAt)}</td>
+                    <td>{isoDay(m.joinedAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -46,7 +45,7 @@ export function AdminOverviewView({ overview, me }: { overview: AdminOverview; m
               {g.invites.map((i, n) => (
                 <span key={n}>
                   {" "}
-                  ・{i.createdBy}（{day(i.expiresAt)}まで）
+                  ・{i.createdBy}（{isoDay(i.expiresAt)}まで）
                 </span>
               ))}
             </p>

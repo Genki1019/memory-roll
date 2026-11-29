@@ -3,7 +3,6 @@ import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { DAY_MS } from "../days";
-import { giftExists } from "./addressees";
 import { NAME_LIMIT } from "../limits";
 import { cleanText } from "./text";
 
@@ -21,19 +20,18 @@ export function setting(env: CloudflareEnv, key: Setting): string | undefined {
   return (env as unknown as Record<Setting, string | undefined>)[key] || process.env[key] || undefined;
 }
 
+const LINK_TABLE = { join: "invites", gift: "addressees" } as const;
+
 async function canReceiveLink(env: CloudflareEnv, email: string, url: string) {
   const known = await env.DB.prepare('SELECT 1 FROM "user" WHERE email = ?').bind(email.toLowerCase()).first();
   if (known) return true;
   const callback = new URL(url).searchParams.get("callbackURL") ?? "";
-  const path = new URL(callback, url).pathname;
-  const gift = /^\/gift\/([\w-]{20,})$/.exec(path)?.[1];
-  if (gift) return giftExists(env, gift);
-  const token = /^\/join\/([\w-]{20,})$/.exec(path)?.[1];
+  const [, kind, token] = /^\/(join|gift)\/([\w-]{20,})$/.exec(new URL(callback, url).pathname) ?? [];
   if (!token) return false;
-  const invite = await env.DB.prepare("SELECT 1 FROM invites i JOIN groups g ON g.id = i.group_id WHERE i.token_hash = ? AND i.expires_at > ? AND g.deleted_at IS NULL")
+  const link = await env.DB.prepare(`SELECT 1 FROM ${LINK_TABLE[kind as keyof typeof LINK_TABLE]} t JOIN groups g ON g.id = t.group_id WHERE t.token_hash = ? AND t.expires_at > ? AND g.deleted_at IS NULL`)
     .bind(await hashToken(token), new Date().toISOString())
     .first();
-  return invite !== null;
+  return link !== null;
 }
 
 async function sendMail(env: CloudflareEnv, to: string, url: string) {

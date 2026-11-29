@@ -8,7 +8,6 @@ async function removeAlbums(env: PurgeEnv, ids: string[]) {
     await deleteAlbumPhotos(env.PHOTOS, id);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM album_recipients WHERE album_id = ?").bind(id),
-      env.DB.prepare("DELETE FROM album_addressees WHERE album_id = ?").bind(id),
       env.DB.prepare("DELETE FROM albums WHERE id = ?").bind(id),
     ]);
   }

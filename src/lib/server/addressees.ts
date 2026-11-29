@@ -4,12 +4,10 @@ import { INVITE_DAYS } from "../limits";
 
 export const isAddresseeId = (id: string) => id.startsWith("ad-");
 
+const USABLE = "SELECT 1 FROM active_memberships m JOIN groups g ON g.id = m.group_id WHERE m.user_id = ?1 AND m.group_id = ?2 AND g.addressees = 1";
+
 async function canUseAddressees(userId: string, groupId: string) {
-  const row = await db()
-    .prepare("SELECT 1 FROM active_memberships m JOIN groups g ON g.id = m.group_id WHERE m.user_id = ? AND m.group_id = ? AND g.addressees = 1")
-    .bind(userId, groupId)
-    .first();
-  return row !== null;
+  return (await db().prepare(USABLE).bind(userId, groupId).first()) !== null;
 }
 
 export type Addressee = { id: string; name: string; createdBy: string; mine: boolean };
@@ -26,14 +24,16 @@ export async function listAddressees(userId: string, groupId: string): Promise<A
   return results.map((r) => ({ ...r, mine: r.mine === 1 }));
 }
 
-export async function createAddressee(userId: string, groupId: string, name: string): Promise<Addressee | null> {
-  if (!(await canUseAddressees(userId, groupId))) return null;
+export async function createAddressee(userId: string, groupId: string, name: string) {
   const id = `ad-${crypto.randomUUID()}`;
-  await db()
-    .prepare("INSERT INTO addressees (id, group_id, name, created_by, created_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(id, groupId, name, userId, new Date().toISOString())
+  const res = await db()
+    .prepare(
+      `INSERT INTO addressees (id, group_id, name, created_by, created_at)
+       SELECT ?3, ?2, ?4, ?1, ?5 WHERE EXISTS (${USABLE})`,
+    )
+    .bind(userId, groupId, id, name, new Date().toISOString())
     .run();
-  return { id, name, createdBy: "", mine: true };
+  return res.meta.changes > 0 ? { id } : null;
 }
 
 export async function deleteAddressee(userId: string, groupId: string, id: string) {
@@ -60,22 +60,21 @@ export async function issueGiftLink(id: string) {
 
 const VALID_GIFT = `FROM addressees d JOIN groups g ON g.id = d.group_id WHERE d.token_hash = ?1 AND d.expires_at > ?2 AND g.deleted_at IS NULL`;
 
-export async function findGift(token: string) {
+function findGiftByHash(hash: string) {
   return db()
     .prepare(`SELECT d.id, d.name, g.id AS groupId, g.name AS groupName ${VALID_GIFT}`)
-    .bind(await hashToken(token), new Date().toISOString())
+    .bind(hash, new Date().toISOString())
     .first<{ id: string; name: string; groupId: string; groupName: string }>();
 }
 
-export async function giftExists(env: CloudflareEnv, token: string) {
-  const row = await env.DB.prepare(`SELECT 1 ${VALID_GIFT}`).bind(await hashToken(token), new Date().toISOString()).first();
-  return row !== null;
+export async function findGift(token: string) {
+  return findGiftByHash(await hashToken(token));
 }
 
 export async function claimGift(userId: string, token: string) {
-  const gift = await findGift(token);
-  if (!gift || (await isMember(userId, gift.groupId))) return null;
   const hash = await hashToken(token);
+  const gift = await findGiftByHash(hash);
+  if (!gift || (await isMember(userId, gift.groupId))) return null;
   const now = new Date().toISOString();
   const [, , removed] = await db().batch([
     db()
