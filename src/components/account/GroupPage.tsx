@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
+import type { Addressee } from "@/lib/server/addressees";
 import type { Group, Invite, Member } from "@/lib/server/groups";
+import { AddresseeList } from "./AddresseeList";
 import { refreshMe, type Me } from "@/lib/stores/me";
 import { reloadSavedAlbums } from "@/lib/stores/saved-albums";
 import { reloadTrash } from "@/lib/stores/trash";
@@ -15,9 +17,13 @@ import { request } from "@/lib/api-client";
 
 async function loadGroup(groupId: string, signal: AbortSignal) {
   try {
-    const [m, i] = await Promise.all([request(api.members(groupId), { signal }), request(api.invites(groupId), { signal })]);
-    if (!m?.ok || !i?.ok) return null;
-    return { members: (await m.json()) as Member[], invites: (await i.json()) as Invite[] };
+    const [m, i, a] = await Promise.all([
+      request(api.members(groupId), { signal }),
+      request(api.invites(groupId), { signal }),
+      request(api.addressees(groupId), { signal }),
+    ]);
+    if (!m?.ok || !i?.ok || !a?.ok) return null;
+    return { members: (await m.json()) as Member[], invites: (await i.json()) as Invite[], addressees: (await a.json()) as Addressee[] };
   } catch {
     return null;
   }
@@ -27,6 +33,7 @@ export function GroupPage({ me, group, onLeft }: { me: Me; group: Group; onLeft:
   const owner = group.role === "owner";
   const [members, setMembers] = useState<Member[] | null>(null);
   const [invites, setInvites] = useState<Invite[] | null>(null);
+  const [addressees, setAddressees] = useState<Addressee[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   const [version, reload] = useReducer((n: number) => n + 1, 0);
@@ -38,6 +45,7 @@ export function GroupPage({ me, group, onLeft }: { me: Me; group: Group; onLeft:
       if (!data) return setFailed(true);
       setMembers(data.members);
       setInvites(data.invites);
+      setAddressees(data.addressees);
     });
     return () => ctrl.abort();
   }, [group.id, version]);
@@ -100,6 +108,11 @@ export function GroupPage({ me, group, onLeft }: { me: Me; group: Group; onLeft:
           </ul>
         ) : null}
         {invites?.length === 0 ? <p className={s.hint}>使える招待リンクはありません。</p> : null}
+      </section>
+
+      <section className={s.section}>
+        <h3 className={s.sub}>宛名</h3>
+        {addressees ? <AddresseeList group={group} list={addressees} onChanged={reload} /> : null}
       </section>
 
       {owner ? null : (

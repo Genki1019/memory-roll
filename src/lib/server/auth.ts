@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { DAY_MS } from "../days";
+import { giftExists } from "./addressees";
 import { NAME_LIMIT } from "../limits";
 import { cleanText } from "./text";
 
@@ -24,7 +25,10 @@ async function canReceiveLink(env: CloudflareEnv, email: string, url: string) {
   const known = await env.DB.prepare('SELECT 1 FROM "user" WHERE email = ?').bind(email.toLowerCase()).first();
   if (known) return true;
   const callback = new URL(url).searchParams.get("callbackURL") ?? "";
-  const token = /^\/join\/([\w-]{20,})$/.exec(new URL(callback, url).pathname)?.[1];
+  const path = new URL(callback, url).pathname;
+  const gift = /^\/gift\/([\w-]{20,})$/.exec(path)?.[1];
+  if (gift) return giftExists(env, gift);
+  const token = /^\/join\/([\w-]{20,})$/.exec(path)?.[1];
   if (!token) return false;
   const invite = await env.DB.prepare("SELECT 1 FROM invites i JOIN groups g ON g.id = i.group_id WHERE i.token_hash = ? AND i.expires_at > ? AND g.deleted_at IS NULL")
     .bind(await hashToken(token), new Date().toISOString())

@@ -6,7 +6,7 @@
 
 テーブルの定義は `migrations/`。データベース名はどれも `memory-roll`（D1）。日時は Better Auth の表が `DATE`、それ以外は ISO 8601 の文字列（`TEXT`）。
 
-UN（符号なし）・ZF（ゼロ埋め）・AI（自動採番）は SQLite にないので空。ID は推測できないランダム値をアプリで作る（グループ `gr-<UUID>`、アルバム `al-<UUID>`、ユーザーは Better Auth）。
+UN（符号なし）・ZF（ゼロ埋め）・AI（自動採番）は SQLite にないので空。ID は推測できないランダム値をアプリで作る（グループ `gr-<UUID>`、アルバム `al-<UUID>`、宛名 `ad-<UUID>`、ユーザーは Better Auth）。
 
 ### ユーザー（Better Auth）
 
@@ -172,6 +172,39 @@ UN（符号なし）・ZF（ゼロ埋め）・AI（自動採番）は SQLite に
 | ユーザーID | user_id  | TEXT |     | o   | o   |     |     |     |         |
 
 - 主キーは（`album_id`, `user_id`）。`audience = people` のときの相手。どちらも消すと一緒に消える。索引 `album_recipients_user`
+
+### 宛名
+
+| type     | database name | table name |
+| -------- | ------------- | ---------- |
+| logical  | memory-roll   | 宛名       |
+| physical | memory-roll   | addressees |
+
+| logical                            | physical   | type | UN  | NN  | PK  | UQ  | ZF  | AI  | default |
+| ---------------------------------- | ---------- | ---- | --- | --- | --- | --- | --- | --- | ------- |
+| 宛名ID                             | id         | TEXT |     | o   | o   |     |     |     |         |
+| グループID                         | group_id   | TEXT |     | o   |     |     |     |     |         |
+| 名前                               | name       | TEXT |     | o   |     |     |     |     |         |
+| 作った人                           | created_by | TEXT |     | o   |     |     |     |     |         |
+| 作成日時                           | created_at | TEXT |     | o   |     |     |     |     |         |
+| 受け取りリンクのトークンのハッシュ | token_hash | TEXT |     |     |     | o   |     |     |         |
+| 受け取りリンクの有効期限           | expires_at | TEXT |     |     |     |     |     |     |         |
+
+- `group_id` → `groups.id`、`created_by` → `user.id`。索引 `addressees_group`。受け取られると行ごと消える
+
+### 宛名に送ったアルバム
+
+| type     | database name | table name           |
+| -------- | ------------- | -------------------- |
+| logical  | memory-roll   | 宛名に送ったアルバム |
+| physical | memory-roll   | album_addressees     |
+
+| logical    | physical     | type | UN  | NN  | PK  | UQ  | ZF  | AI  | default |
+| ---------- | ------------ | ---- | --- | --- | --- | --- | --- | --- | ------- |
+| アルバムID | album_id     | TEXT |     | o   | o   |     |     |     |         |
+| 宛名ID     | addressee_id | TEXT |     | o   | o   |     |     |     |         |
+
+- 主キーは（`album_id`, `addressee_id`）。どちらも消すと一緒に消える。索引 `album_addressees_addressee`。受け取ると `album_recipients` に移る
 
 ### 管理者
 

@@ -7,6 +7,7 @@ export const routes = {
   groups: "/groups",
   login: (next: string) => `/login?next=${encodeURIComponent(next)}`,
   join: (token: string) => `/join/${token}`,
+  gift: (token: string) => `/gift/${token}`,
   album: (id: string) => `/albums/${id}`,
   step: (mode: DraftMode, step: Step) => (mode.kind === "edit" ? `/albums/${mode.albumId}/edit/${step}` : `/albums/new/${step}`),
 };
@@ -29,6 +30,10 @@ export const api = {
   invites: (groupId: string) => `/api/groups/${seg(groupId)}/invites`,
   invite: (groupId: string, inviteId: string) => `/api/groups/${seg(groupId)}/invites/${seg(inviteId)}`,
   inviteToken: (token: string) => `/api/invites/${seg(token)}`,
+  addressees: (groupId: string) => `/api/groups/${seg(groupId)}/addressees`,
+  addressee: (groupId: string, id: string) => `/api/groups/${seg(groupId)}/addressees/${seg(id)}`,
+  addresseeLink: (groupId: string, id: string) => `/api/groups/${seg(groupId)}/addressees/${seg(id)}/link`,
+  giftToken: (token: string) => `/api/gifts/${seg(token)}`,
   admins: "/api/admin/admins",
   admin: (email: string) => `/api/admin/admins/${seg(email)}`,
 };

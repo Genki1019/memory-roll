@@ -143,6 +143,7 @@ lib/
 ├── server/
 │   ├── auth.ts          Better Auth（メールリンク）。D1 を直接渡す。currentUser() でログイン中の人を返す
 │   ├── groups.ts        グループ・メンバー・招待リンク（トークンはハッシュで保存、期限は limits.ts の INVITE_DAYS）・抜ける・ゴミ箱
+│   ├── addressees.ts    宛名と受け取りリンク（トークンはハッシュで保存、一度だけ使える）。受け取ると宛名のアルバムを album_recipients に移す
 │   ├── admin.ts         管理者の判定（ADMIN_EMAILS と admins 表）と管理画面の中身
 │   ├── retention.ts     ゴミ箱に置く日数（limits.ts の RETENTION_DAYS）から、残す期限と消える日を出す
 │   └── purge.ts         日数を過ぎたものを消す（定期実行から呼ぶ）
@@ -158,22 +159,27 @@ app/
 │   │   └── [...all]     Better Auth の入口
 │   ├── me               自分と、入っているグループ
 │   ├── groups/          グループを作る・招待リンクを作る（メンバーなら誰でも）
-│   └── invites/
-│       └── [token]      招待リンクの確認（グループ名だけ返す）と参加
+│   ├── invites/
+│   │   └── [token]      招待リンクの確認（グループ名だけ返す）と参加
+│   └── gifts/
+│       └── [token]      受け取りリンクの確認（宛名とグループ名だけ返す）と受け取り
 ├── groups               アドレス帳（Notebook）を1ページで表示する
-└── join/
-    └── [token]          招待状：ログイン → 参加
+├── join/
+│   └── [token]          招待状：ログイン → 参加
+└── gift/
+    └── [token]          とどけもの：ログイン → 受け取り（JoinGroup を共用）
 components/
 ├── account/             ログイン・招待状（便箋の見た目）と、アドレス帳の中身（Notebook：じぶん・グループ・あたらしく）
 │   └── MemberList.tsx   グループのメンバー一覧。名前で検索でき、開くとそのグループで「わたした」「とどいた」アルバムを出す（既存の API から組み立てる）
 └── shelf/
     └── AddressBook.tsx  棚の上の段のアドレス帳。触ると Notebook が開く（ADR 0008）
-migrations/              D1 のテーブル（Better Auth の user/session/account/verification と、groups/memberships/invites/albums）
+migrations/              D1 のテーブル（Better Auth の user/session/account/verification と、groups/memberships/invites/albums/addressees）
 ```
 
 - 閲覧の判定は `album-storage.ts` の `VISIBLE` にまとめている：グループのメンバーで、かつ「みんな宛て・作った本人・えらばれた人」のどれか（ADR 0007）。一覧・1件・写真のどれもこの判定を通す。条件の全体は [features.md](features.md) と [api.md](api.md)
 - 削除はすぐには消さず、30日ゴミ箱に置く（ADR 0010）。所属は `active_memberships` ビューで判定する
-- 新しく登録できるのは招待リンクから来た人だけ（`auth.ts` の `canReceiveLink`）
+- 新しく登録できるのは招待リンクか受け取りリンクから来た人だけ（`auth.ts` の `canReceiveLink`）
+- 宛名は送り先の ID に `ad-` で混ぜる（`album-storage.ts` が `album_recipients` と `album_addressees` に分けて書く）。閲覧の判定 `VISIBLE` は宛名を見ないので、受け取るまでは送り主にしか見えない（ADR 0015）
 - 送り先は確認画面の「完成」から出る `components/review/SendSheet.tsx` で選ぶ。`app/api/groups/[id]/members` は同じグループのメンバーだけが呼べる
 - 棚は「みんなへ」「あなたと」の2つの棚に分ける（`ShelfAlbums.tsx`）
 - わたす人の変更はアルバムの画面（作った人だけ）から `PATCH /api/albums/[id]/audience`。写真は送り直さない

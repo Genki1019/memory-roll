@@ -8,6 +8,7 @@ async function removeAlbums(env: PurgeEnv, ids: string[]) {
     await deleteAlbumPhotos(env.PHOTOS, id);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM album_recipients WHERE album_id = ?").bind(id),
+      env.DB.prepare("DELETE FROM album_addressees WHERE album_id = ?").bind(id),
       env.DB.prepare("DELETE FROM albums WHERE id = ?").bind(id),
     ]);
   }
@@ -38,6 +39,7 @@ export async function purgeExpired(env: PurgeEnv, now = Date.now()) {
     await removeAlbums(env, await ids(env, "SELECT id FROM albums WHERE group_id = ?", g));
     await env.DB.batch([
       env.DB.prepare("DELETE FROM invites WHERE group_id = ?").bind(g),
+      env.DB.prepare("DELETE FROM addressees WHERE group_id = ?").bind(g),
       env.DB.prepare("DELETE FROM memberships WHERE group_id = ?").bind(g),
       env.DB.prepare("DELETE FROM groups WHERE id = ?").bind(g),
     ]);
