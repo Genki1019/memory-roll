@@ -72,7 +72,7 @@ async function validAudience(groupId: string, ownerId: string, audience: Audienc
   const row = await db()
     .prepare(
       `SELECT (SELECT count(*) FROM active_memberships WHERE group_id = ? AND user_id IN (${placeholders(users) || "NULL"}))
-        + (SELECT count(*) FROM addressees WHERE group_id = ? AND id IN (${placeholders(addressees) || "NULL"})) AS n`,
+        + (SELECT count(*) FROM addressees d JOIN groups g ON g.id = d.group_id WHERE g.id = ? AND g.addressees = 1 AND d.id IN (${placeholders(addressees) || "NULL"})) AS n`,
     )
     .bind(groupId, ...users, groupId, ...addressees)
     .first<{ n: number }>();

@@ -144,7 +144,7 @@ lib/
 │   ├── auth.ts          Better Auth（メールリンク）。D1 を直接渡す。currentUser() でログイン中の人を返す
 │   ├── groups.ts        グループ・メンバー・招待リンク（トークンはハッシュで保存、期限は limits.ts の INVITE_DAYS）・抜ける・ゴミ箱
 │   ├── addressees.ts    宛名と受け取りリンク（リンクは管理者だけが作る。トークンはハッシュで保存、一度だけ使える。グループにいる人は受け取れない）。受け取ると宛名のアルバムを album_recipients に移す
-│   ├── admin.ts         管理者の判定（ADMIN_EMAILS と admins 表）と管理画面の中身
+│   ├── admin.ts         管理者の判定（ADMIN_EMAILS と admins 表）と管理画面の中身・グループの宛名を使うかの切りかえ
 │   ├── retention.ts     ゴミ箱に置く日数（limits.ts の RETENTION_DAYS）から、残す期限と消える日を出す
 │   └── purge.ts         日数を過ぎたものを消す（定期実行から呼ぶ）
 ├── auth-client.ts       画面側の Better Auth（メールリンクの送信）

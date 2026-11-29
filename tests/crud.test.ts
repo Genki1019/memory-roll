@@ -60,12 +60,12 @@ describe("グループ", () => {
   it("作ったグループは前後の空白を落として、自分の一覧に作成者として出る", async () => {
     const body = await (await as(owner, () => me.GET(request("GET", "/api/me")))).json();
     expect(body.user).toMatchObject({ id: owner.id, displayName: "ハル" });
-    expect(body.groups).toEqual([{ id: groupId, name: "家族", role: "owner" }]);
+    expect(body.groups).toEqual([{ id: groupId, name: "家族", role: "owner", useAddressees: false }]);
   });
 
   it("招待から参加した人はメンバーとして出て、メンバー一覧に作成順で並ぶ", async () => {
     const body = await (await as(friend, () => me.GET(request("GET", "/api/me")))).json();
-    expect(body.groups).toEqual([{ id: groupId, name: "家族", role: "member" }]);
+    expect(body.groups).toEqual([{ id: groupId, name: "家族", role: "member", useAddressees: false }]);
     const list = await (await as(friend, () => members.GET(request("GET", `/api/groups/${groupId}/members`), params({ id: groupId })))).json();
     expect(list).toEqual([
       { id: owner.id, displayName: "ハル", role: "owner" },

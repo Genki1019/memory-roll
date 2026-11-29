@@ -23,6 +23,11 @@ export async function listAdmins(): Promise<Admin[]> {
   return [...roots.map((email) => ({ email, root: true })), ...results.filter((r) => !roots.includes(r.email)).map((r) => ({ email: r.email, root: false }))];
 }
 
+export async function setGroupAddressees(groupId: string, on: boolean) {
+  const res = await db().prepare("UPDATE groups SET addressees = ? WHERE id = ? AND deleted_at IS NULL").bind(on ? 1 : 0, groupId).run();
+  return res.meta.changes > 0;
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function addAdmin(by: User, raw: unknown) {
@@ -45,7 +50,7 @@ type AddresseeRow = { groupId: string; id: string; name: string; createdBy: stri
 
 export type AdminOverview = {
   admins: Admin[];
-  groups: { id: string; name: string; members: Omit<MemberRow, "groupId" | "groupName">[]; invites: Omit<InviteRow, "groupId">[]; addressees: Omit<AddresseeRow, "groupId">[] }[];
+  groups: { id: string; name: string; useAddressees: boolean; members: Omit<MemberRow, "groupId" | "groupName">[]; invites: Omit<InviteRow, "groupId">[]; addressees: Omit<AddresseeRow, "groupId">[] }[];
   loners: { userId: string; name: string; email: string }[];
 };
 
@@ -61,7 +66,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
       .prepare('SELECT i.group_id AS groupId, u.name AS createdBy, i.expires_at AS expiresAt FROM invites i JOIN "user" u ON u.id = i.created_by WHERE i.expires_at > ? ORDER BY i.expires_at')
       .bind(now)
       .all<InviteRow>(),
-    db().prepare("SELECT id, name FROM groups WHERE deleted_at IS NULL ORDER BY created_at").all<{ id: string; name: string }>(),
+    db().prepare("SELECT id, name, addressees AS useAddressees FROM groups WHERE deleted_at IS NULL ORDER BY created_at").all<{ id: string; name: string; useAddressees: number }>(),
     db()
       .prepare('SELECT u.id AS userId, u.name, u.email FROM "user" u WHERE NOT EXISTS (SELECT 1 FROM active_memberships m WHERE m.user_id = u.id) ORDER BY u.createdAt')
       .all<AdminOverview["loners"][number]>(),
@@ -76,6 +81,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
   return {
     groups: groups.results.map((g) => ({
       ...g,
+      useAddressees: g.useAddressees === 1,
       members: members.results
         .filter((m) => m.groupId === g.id)
         .map((m) => ({ userId: m.userId, name: m.name, email: m.email, role: m.role, joinedAt: m.joinedAt })),

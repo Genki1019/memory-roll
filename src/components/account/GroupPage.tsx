@@ -15,15 +15,15 @@ import s from "./notebook-page.module.css";
 import { api } from "@/lib/routes";
 import { request } from "@/lib/api-client";
 
-async function loadGroup(groupId: string, signal: AbortSignal) {
+async function loadGroup(groupId: string, useAddressees: boolean, signal: AbortSignal) {
   try {
     const [m, i, a] = await Promise.all([
       request(api.members(groupId), { signal }),
       request(api.invites(groupId), { signal }),
-      request(api.addressees(groupId), { signal }),
+      useAddressees ? request(api.addressees(groupId), { signal }) : null,
     ]);
-    if (!m?.ok || !i?.ok || !a?.ok) return null;
-    return { members: (await m.json()) as Member[], invites: (await i.json()) as Invite[], addressees: (await a.json()) as Addressee[] };
+    if (!m?.ok || !i?.ok || (useAddressees && !a?.ok)) return null;
+    return { members: (await m.json()) as Member[], invites: (await i.json()) as Invite[], addressees: a ? ((await a.json()) as Addressee[]) : [] };
   } catch {
     return null;
   }
@@ -40,7 +40,7 @@ export function GroupPage({ me, group, onLeft }: { me: Me; group: Group; onLeft:
 
   useEffect(() => {
     const ctrl = new AbortController();
-    void loadGroup(group.id, ctrl.signal).then((data) => {
+    void loadGroup(group.id, group.useAddressees, ctrl.signal).then((data) => {
       if (ctrl.signal.aborted) return;
       if (!data) return setFailed(true);
       setMembers(data.members);
@@ -48,7 +48,7 @@ export function GroupPage({ me, group, onLeft }: { me: Me; group: Group; onLeft:
       setAddressees(data.addressees);
     });
     return () => ctrl.abort();
-  }, [group.id, version]);
+  }, [group.id, group.useAddressees, version]);
 
   const remove = async (userId: string, albums?: "keep" | "delete") => {
     const query = albums ? `?albums=${albums}` : "";
@@ -110,10 +110,12 @@ export function GroupPage({ me, group, onLeft }: { me: Me; group: Group; onLeft:
         {invites?.length === 0 ? <p className={s.hint}>使える招待リンクはありません。</p> : null}
       </section>
 
-      <section className={s.section}>
-        <h3 className={s.sub}>宛名</h3>
-        {addressees ? <AddresseeList group={group} list={addressees} onChanged={reload} /> : null}
-      </section>
+      {group.useAddressees ? (
+        <section className={s.section}>
+          <h3 className={s.sub}>宛名</h3>
+          {addressees ? <AddresseeList group={group} list={addressees} onChanged={reload} /> : null}
+        </section>
+      ) : null}
 
       {owner ? null : (
         <section className={s.section}>

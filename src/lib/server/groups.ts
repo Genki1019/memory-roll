@@ -2,7 +2,7 @@ import { daysFromNow, db, hashToken, newToken } from "./auth";
 import { INVITE_DAYS } from "../limits";
 import { keptSince, purgeDate } from "./retention";
 
-export type Group = { id: string; name: string; role: "owner" | "member" };
+export type Group = { id: string; name: string; role: "owner" | "member"; useAddressees: boolean };
 
 export async function createGroup(userId: string, name: string): Promise<Group> {
   const id = `gr-${crypto.randomUUID()}`;
@@ -11,15 +11,15 @@ export async function createGroup(userId: string, name: string): Promise<Group> 
     db().prepare("INSERT INTO groups (id, name, created_at) VALUES (?, ?, ?)").bind(id, name, now),
     db().prepare("INSERT INTO memberships (user_id, group_id, role, created_at) VALUES (?, ?, 'owner', ?)").bind(userId, id, now),
   ]);
-  return { id, name, role: "owner" };
+  return { id, name, role: "owner", useAddressees: false };
 }
 
 export async function listGroups(userId: string): Promise<Group[]> {
   const { results } = await db()
-    .prepare("SELECT g.id, g.name, m.role FROM active_memberships m JOIN groups g ON g.id = m.group_id WHERE m.user_id = ? ORDER BY m.created_at")
+    .prepare("SELECT g.id, g.name, m.role, g.addressees AS useAddressees FROM active_memberships m JOIN groups g ON g.id = m.group_id WHERE m.user_id = ? ORDER BY m.created_at")
     .bind(userId)
-    .all<Group>();
-  return results;
+    .all<Omit<Group, "useAddressees"> & { useAddressees: number }>();
+  return results.map((g) => ({ ...g, useAddressees: g.useAddressees === 1 }));
 }
 
 export async function isMember(userId: string, groupId: string) {

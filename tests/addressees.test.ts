@@ -10,6 +10,8 @@ import * as addressees from "@/app/api/groups/[id]/addressees/route";
 import * as addressee from "@/app/api/groups/[id]/addressees/[addresseeId]/route";
 import * as link from "@/app/api/admin/addressees/[addresseeId]/link/route";
 import * as gift from "@/app/api/gifts/[token]/route";
+import * as adminGroup from "@/app/api/admin/groups/[id]/route";
+import * as me from "@/app/api/me/route";
 import type { User } from "@/lib/server/auth";
 import type { SavedAlbum } from "@/lib/saved-album";
 
@@ -42,6 +44,7 @@ beforeAll(async () => {
   setEnv({ ADMIN_EMAILS: admin.email });
   groupId = await newGroup(owner, "卒業おめでとう");
   otherGroupId = await newGroup(outsider, "別");
+  for (const gid of [groupId, otherGroupId]) await db().prepare("UPDATE groups SET addressees = 1 WHERE id = ?").bind(gid).run();
   const { token } = await (await as(owner, () => invites.POST(request("POST", `/api/groups/${groupId}/invites`), params({ id: groupId })))).json();
   await as(member, () => invite.POST(request("POST", `/api/invites/${token}`), params({ token })));
 });
@@ -68,6 +71,30 @@ describe("宛名の作成と一覧", () => {
     const del = (who: User) => as(who, () => addressee.DELETE(request("DELETE", `/api/groups/${groupId}/addressees/${aid}`), params({ id: groupId, addresseeId: aid })));
     expect((await del(outsider)).status).toBe(404);
     expect((await del(owner)).status).toBe(204);
+  });
+});
+
+describe("宛名を使うかどうか（グループのフラグ）", () => {
+  const flag = (who: User, gid: string, on: unknown) => as(who, () => adminGroup.PATCH(request("PATCH", `/api/admin/groups/${gid}`, { useAddressees: on }), params({ id: gid })));
+
+  it("切りかえられるのは管理者だけ", async () => {
+    const gid = await newGroup(owner, "フラグ");
+    for (const who of [owner, member, outsider]) expect((await flag(who, gid, true)).status).toBe(404);
+    expect((await flag(admin, gid, "yes")).status).toBe(400);
+    expect((await flag(admin, gid, true)).status).toBe(204);
+    const body = await (await as(owner, () => me.GET(request("GET", "/api/me")))).json();
+    expect(body.groups.find((g: { id: string }) => g.id === gid).useAddressees).toBe(true);
+  });
+
+  it("切れているグループでは、宛名の一覧・作成・削除・宛名への送信ができない", async () => {
+    const gid = await newGroup(owner, "あとで切る");
+    expect((await flag(admin, gid, true)).status).toBe(204);
+    const aid = await makeAddressee(owner, gid, "先輩Z");
+    expect((await flag(admin, gid, false)).status).toBe(204);
+    expect((await as(owner, () => addressees.GET(request("GET", `/api/groups/${gid}/addressees`), params({ id: gid })))).status).toBe(404);
+    expect((await addAddressee(owner, gid, "先輩Y")).status).toBe(404);
+    expect((await post(owner, gid, { kind: "people", to: [aid] })).status).toBe(403);
+    expect((await as(owner, () => addressee.DELETE(request("DELETE", "/x"), params({ id: gid, addresseeId: aid })))).status).toBe(404);
   });
 });
 

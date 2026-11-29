@@ -1,6 +1,7 @@
 import type { AdminOverview } from "@/lib/server/admin";
 import page from "@/components/account/account.module.css";
 import { AdminList } from "./AdminList";
+import { AddresseeSwitch } from "./AddresseeSwitch";
 import { GiftLink } from "./GiftLink";
 import s from "./admin-overview-view.module.css";
 
@@ -49,6 +50,7 @@ export function AdminOverviewView({ overview, me }: { overview: AdminOverview; m
                 </span>
               ))}
             </p>
+            <AddresseeSwitch groupId={g.id} initial={g.useAddressees} />
             {g.addressees.length > 0 ? (
               <>
                 <h3 className={s.meta}>宛名と受け取りリンク（一度だけ使えます。本人にだけ送ってください）</h3>

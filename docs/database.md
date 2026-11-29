@@ -95,14 +95,16 @@ UN（符号なし）・ZF（ゼロ埋め）・AI（自動採番）は SQLite に
 | logical  | memory-roll   | グループ   |
 | physical | memory-roll   | groups     |
 
-| logical    | physical   | type | UN  | NN  | PK  | UQ  | ZF  | AI  | default |
-| ---------- | ---------- | ---- | --- | --- | --- | --- | --- | --- | ------- |
-| グループID | id         | TEXT |     | o   | o   |     |     |     |         |
-| 名前       | name       | TEXT |     | o   |     |     |     |     |         |
-| 作成日時   | created_at | TEXT |     | o   |     |     |     |     |         |
-| 削除日時   | deleted_at | TEXT |     |     |     |     |     |     |         |
+| logical    | physical   | type    | UN  | NN  | PK  | UQ  | ZF  | AI  | default |
+| ---------- | ---------- | ------- | --- | --- | --- | --- | --- | --- | ------- |
+| グループID | id         | TEXT    |     | o   | o   |     |     |     |         |
+| 名前       | name       | TEXT    |     | o   |     |     |     |     |         |
+| 作成日時   | created_at | TEXT    |     | o   |     |     |     |     |         |
+| 削除日時   | deleted_at | TEXT    |     |     |     |     |     |     |         |
+| 宛名を使う | addressees | INTEGER |     | o   |     |     |     |     | 0       |
 
 - `deleted_at` があればゴミ箱（30日後に中身ごと消す）
+- `addressees = 1` のグループだけ宛名を使える。管理者が管理画面で切りかえる
 
 ### 所属
 

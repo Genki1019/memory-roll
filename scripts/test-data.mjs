@@ -28,7 +28,7 @@ const users = [
 const groups = [
   { id: "test-g1", name: "テスト家族", members: [[me, "owner"], ["test-u1", "member"], ["test-u2", "member"]] },
   { id: "test-g2", name: "テスト部", members: [["test-u1", "owner"], [me, "member"], ["test-u3", "member"]] },
-  { id: "test-g3", name: "テスト卒業", members: [[me, "owner"], ["test-u1", "member"], ["test-u2", "member"]] },
+  { id: "test-g3", name: "テスト卒業", addressees: true, members: [[me, "owner"], ["test-u1", "member"], ["test-u2", "member"]] },
 ];
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -65,7 +65,7 @@ function seedSql() {
   const lines = [];
   for (const u of users) lines.push(`INSERT OR IGNORE INTO "user" (id, name, email, emailVerified, createdAt, updatedAt) VALUES (${q(u.id)}, ${q(u.name)}, ${q(`${u.id}@example.invalid`)}, 1, ${q(now)}, ${q(now)});`);
   for (const g of groups) {
-    lines.push(`INSERT OR IGNORE INTO groups (id, name, created_at) VALUES (${q(g.id)}, ${q(g.name)}, ${q(now)});`);
+    lines.push(`INSERT OR IGNORE INTO groups (id, name, created_at, addressees) VALUES (${q(g.id)}, ${q(g.name)}, ${q(now)}, ${g.addressees ? 1 : 0});`);
     for (const [uid, role] of g.members) lines.push(`INSERT OR IGNORE INTO memberships (user_id, group_id, role, created_at) VALUES (${q(uid)}, ${q(g.id)}, ${q(role)}, ${q(now)});`);
   }
   for (const d of addressees) {

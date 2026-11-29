@@ -4,10 +4,18 @@ import { INVITE_DAYS } from "../limits";
 
 export const isAddresseeId = (id: string) => id.startsWith("ad-");
 
+async function canUseAddressees(userId: string, groupId: string) {
+  const row = await db()
+    .prepare("SELECT 1 FROM active_memberships m JOIN groups g ON g.id = m.group_id WHERE m.user_id = ? AND m.group_id = ? AND g.addressees = 1")
+    .bind(userId, groupId)
+    .first();
+  return row !== null;
+}
+
 export type Addressee = { id: string; name: string; createdBy: string; mine: boolean };
 
 export async function listAddressees(userId: string, groupId: string): Promise<Addressee[] | null> {
-  if (!(await isMember(userId, groupId))) return null;
+  if (!(await canUseAddressees(userId, groupId))) return null;
   const { results } = await db()
     .prepare(
       `SELECT d.id, d.name, u.name AS createdBy, d.created_by = ?1 AS mine
@@ -19,7 +27,7 @@ export async function listAddressees(userId: string, groupId: string): Promise<A
 }
 
 export async function createAddressee(userId: string, groupId: string, name: string): Promise<Addressee | null> {
-  if (!(await isMember(userId, groupId))) return null;
+  if (!(await canUseAddressees(userId, groupId))) return null;
   const id = `ad-${crypto.randomUUID()}`;
   await db()
     .prepare("INSERT INTO addressees (id, group_id, name, created_by, created_at) VALUES (?, ?, ?, ?, ?)")
@@ -32,7 +40,8 @@ export async function deleteAddressee(userId: string, groupId: string, id: strin
   const res = await db()
     .prepare(
       `DELETE FROM addressees WHERE id = ?3 AND group_id = ?2
-       AND EXISTS (SELECT 1 FROM active_memberships m WHERE m.user_id = ?1 AND m.group_id = ?2 AND (m.role = 'owner' OR addressees.created_by = ?1))`,
+       AND EXISTS (SELECT 1 FROM active_memberships m WHERE m.user_id = ?1 AND m.group_id = ?2 AND (m.role = 'owner' OR addressees.created_by = ?1))
+       AND EXISTS (SELECT 1 FROM groups g WHERE g.id = ?2 AND g.addressees = 1)`,
     )
     .bind(userId, groupId, id)
     .run();

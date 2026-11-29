@@ -32,6 +32,7 @@ export const api = {
   inviteToken: (token: string) => `/api/invites/${seg(token)}`,
   addressees: (groupId: string) => `/api/groups/${seg(groupId)}/addressees`,
   addressee: (groupId: string, id: string) => `/api/groups/${seg(groupId)}/addressees/${seg(id)}`,
+  adminGroup: (id: string) => `/api/admin/groups/${seg(id)}`,
   addresseeLink: (id: string) => `/api/admin/addressees/${seg(id)}/link`,
   giftToken: (token: string) => `/api/gifts/${seg(token)}`,
   admins: "/api/admin/admins",

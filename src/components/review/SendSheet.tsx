@@ -37,17 +37,19 @@ export function SendSheet({ value, mode, busy, failed, onChange, onSend, onClose
     if (groupId && groupId !== value.groupId) onChange({ groupId, audience: value.audience, to: [] });
   }, [groupId, value, onChange]);
 
+  const useAddressees = groups.find((g) => g.id === groupId)?.useAddressees ?? false;
+
   useEffect(() => {
     if (!groupId) return;
     let alive = true;
     const json = <T,>(r: Response | null) => (r?.ok ? (r.json() as Promise<T>) : Promise.reject());
-    void Promise.all([request(api.members(groupId)).then(json<Member[]>), request(api.addressees(groupId)).then(json<Addressee[]>)])
+    void Promise.all([request(api.members(groupId)).then(json<Member[]>), useAddressees ? request(api.addressees(groupId)).then(json<Addressee[]>) : []])
       .then(([list, addressees]) => alive && setMembers({ groupId, list, addressees }))
       .catch(() => alive && setMembers("error"));
     return () => {
       alive = false;
     };
-  }, [groupId]);
+  }, [groupId, useAddressees]);
 
   const others = members && members !== "error" && members.groupId === groupId ? members.list.filter((m) => m.id !== me?.user.id) : null;
   const addressees = members && members !== "error" && members.groupId === groupId ? members.addressees : [];
