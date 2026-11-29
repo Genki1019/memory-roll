@@ -1,5 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { db, type User } from "./auth";
+import { isAddresseeId } from "./addressees";
 import { isMember } from "./groups";
 import { photoPrefix } from "./photo-keys";
 import { keptSince, purgeDate } from "./retention";
@@ -43,7 +44,8 @@ export type Audience = { kind: "group" } | { kind: "people"; to: string[] };
 const RECIPIENT_LIMIT = 50;
 
 const SELECT_ALBUM = `SELECT a.body, a.audience, u.name AS owner_name,
-  (SELECT group_concat(r.user_id) FROM album_recipients r WHERE r.album_id = a.id) AS recipients
+  (SELECT group_concat(id) FROM (SELECT r.user_id AS id FROM album_recipients r WHERE r.album_id = a.id
+    UNION ALL SELECT x.addressee_id FROM album_addressees x WHERE x.album_id = a.id)) AS recipients
   FROM albums a JOIN "user" u ON u.id = a.owner_id`;
 
 const VISIBLE = `JOIN active_memberships m ON m.group_id = a.group_id AND m.user_id = ?1
@@ -58,23 +60,33 @@ function toAlbum(row: Row): SavedAlbum {
   return { ...body, audience: row.audience, to: row.recipients ? row.recipients.split(",") : [], ownerName: row.owner_name };
 }
 
+const splitTo = (to: string[]) => ({ users: to.filter((id) => !isAddresseeId(id)), addressees: to.filter(isAddresseeId) });
+
+const placeholders = (ids: string[]) => ids.map(() => "?").join(",");
+
 async function validAudience(groupId: string, ownerId: string, audience: Audience) {
   if (audience.kind === "group") return true;
   const to = [...new Set(audience.to)].filter((id) => id !== ownerId);
   if (to.length === 0 || to.length !== audience.to.length || to.length > RECIPIENT_LIMIT) return false;
+  const { users, addressees } = splitTo(to);
   const row = await db()
-    .prepare(`SELECT count(*) AS n FROM active_memberships WHERE group_id = ? AND user_id IN (${to.map(() => "?").join(",")})`)
-    .bind(groupId, ...to)
+    .prepare(
+      `SELECT (SELECT count(*) FROM active_memberships WHERE group_id = ? AND user_id IN (${placeholders(users) || "NULL"}))
+        + (SELECT count(*) FROM addressees d JOIN groups g ON g.id = d.group_id WHERE g.id = ? AND g.addressees = 1 AND d.id IN (${placeholders(addressees) || "NULL"})) AS n`,
+    )
+    .bind(groupId, ...users, groupId, ...addressees)
     .first<{ n: number }>();
   return row?.n === to.length;
 }
 
 function writeAudience(albumId: string, audience: Audience) {
-  const to = audience.kind === "people" ? audience.to : [];
+  const { users, addressees } = splitTo(audience.kind === "people" ? audience.to : []);
   return [
     db().prepare("UPDATE albums SET audience = ? WHERE id = ?").bind(audience.kind, albumId),
     db().prepare("DELETE FROM album_recipients WHERE album_id = ?").bind(albumId),
-    ...to.map((userId) => db().prepare("INSERT INTO album_recipients (album_id, user_id) VALUES (?, ?)").bind(albumId, userId)),
+    db().prepare("DELETE FROM album_addressees WHERE album_id = ?").bind(albumId),
+    ...users.map((userId) => db().prepare("INSERT INTO album_recipients (album_id, user_id) VALUES (?, ?)").bind(albumId, userId)),
+    ...addressees.map((id) => db().prepare("INSERT INTO album_addressees (album_id, addressee_id) VALUES (?, ?)").bind(albumId, id)),
   ];
 }
 

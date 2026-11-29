@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdmin } from "./admin";
 import { currentUser } from "./auth";
 
 export function guardOrigin(req: Request) {
@@ -18,4 +19,10 @@ export async function requireUser(req: Request) {
   const user = await currentUser();
   if (!user) return { denied: new NextResponse(null, { status: 401 }), user: null } as const;
   return { denied: null, user } as const;
+}
+
+export async function requireAdmin(req: Request) {
+  const result = await requireUser(req);
+  if (result.denied || (await isAdmin(result.user))) return result;
+  return { denied: new NextResponse(null, { status: 404 }), user: null } as const;
 }

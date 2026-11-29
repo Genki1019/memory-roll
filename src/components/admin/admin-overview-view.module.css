@@ -98,3 +98,8 @@
   composes: small from "../../styles/controls.module.css";
   flex: none;
 }
+
+.giftRow {
+  display: grid;
+  gap: var(--space-1);
+}

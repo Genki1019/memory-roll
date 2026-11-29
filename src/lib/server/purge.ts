@@ -38,6 +38,7 @@ export async function purgeExpired(env: PurgeEnv, now = Date.now()) {
     await removeAlbums(env, await ids(env, "SELECT id FROM albums WHERE group_id = ?", g));
     await env.DB.batch([
       env.DB.prepare("DELETE FROM invites WHERE group_id = ?").bind(g),
+      env.DB.prepare("DELETE FROM addressees WHERE group_id = ?").bind(g),
       env.DB.prepare("DELETE FROM memberships WHERE group_id = ?").bind(g),
       env.DB.prepare("DELETE FROM groups WHERE id = ?").bind(g),
     ]);

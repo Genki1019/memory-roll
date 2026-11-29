@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
+import type { Addressee } from "@/lib/server/addressees";
 import type { Group, Invite, Member } from "@/lib/server/groups";
+import { AddresseeList } from "./AddresseeList";
 import { refreshMe, type Me } from "@/lib/stores/me";
 import { reloadSavedAlbums } from "@/lib/stores/saved-albums";
 import { reloadTrash } from "@/lib/stores/trash";
@@ -13,11 +15,15 @@ import s from "./notebook-page.module.css";
 import { api } from "@/lib/routes";
 import { request } from "@/lib/api-client";
 
-async function loadGroup(groupId: string, signal: AbortSignal) {
+async function loadGroup(groupId: string, useAddressees: boolean, signal: AbortSignal) {
   try {
-    const [m, i] = await Promise.all([request(api.members(groupId), { signal }), request(api.invites(groupId), { signal })]);
-    if (!m?.ok || !i?.ok) return null;
-    return { members: (await m.json()) as Member[], invites: (await i.json()) as Invite[] };
+    const [m, i, a] = await Promise.all([
+      request(api.members(groupId), { signal }),
+      request(api.invites(groupId), { signal }),
+      useAddressees ? request(api.addressees(groupId), { signal }) : null,
+    ]);
+    if (!m?.ok || !i?.ok || (useAddressees && !a?.ok)) return null;
+    return { members: (await m.json()) as Member[], invites: (await i.json()) as Invite[], addressees: a ? ((await a.json()) as Addressee[]) : [] };
   } catch {
     return null;
   }
@@ -27,20 +33,22 @@ export function GroupPage({ me, group, onLeft }: { me: Me; group: Group; onLeft:
   const owner = group.role === "owner";
   const [members, setMembers] = useState<Member[] | null>(null);
   const [invites, setInvites] = useState<Invite[] | null>(null);
+  const [addressees, setAddressees] = useState<Addressee[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   const [version, reload] = useReducer((n: number) => n + 1, 0);
 
   useEffect(() => {
     const ctrl = new AbortController();
-    void loadGroup(group.id, ctrl.signal).then((data) => {
+    void loadGroup(group.id, group.useAddressees, ctrl.signal).then((data) => {
       if (ctrl.signal.aborted) return;
       if (!data) return setFailed(true);
       setMembers(data.members);
       setInvites(data.invites);
+      setAddressees(data.addressees);
     });
     return () => ctrl.abort();
-  }, [group.id, version]);
+  }, [group.id, group.useAddressees, version]);
 
   const remove = async (userId: string, albums?: "keep" | "delete") => {
     const query = albums ? `?albums=${albums}` : "";
@@ -101,6 +109,13 @@ export function GroupPage({ me, group, onLeft }: { me: Me; group: Group; onLeft:
         ) : null}
         {invites?.length === 0 ? <p className={s.hint}>使える招待リンクはありません。</p> : null}
       </section>
+
+      {group.useAddressees ? (
+        <section className={s.section}>
+          <h3 className={s.sub}>宛名</h3>
+          {addressees ? <AddresseeList group={group} list={addressees} onChanged={reload} /> : null}
+        </section>
+      ) : null}
 
       {owner ? null : (
         <section className={s.section}>

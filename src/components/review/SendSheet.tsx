@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
+import type { Addressee } from "@/lib/server/addressees";
 import type { Member } from "@/lib/server/groups";
 import { useMe } from "@/lib/stores/me";
 import { spring } from "@/lib/motion-tokens";
@@ -30,25 +31,29 @@ export function SendSheet({ value, mode, busy, failed, onChange, onSend, onClose
   const { me, loaded } = useMe();
   const groups = me?.groups ?? [];
   const groupId = value.groupId && groups.some((g) => g.id === value.groupId) ? value.groupId : (groups[0]?.id ?? null);
-  const [members, setMembers] = useState<{ groupId: string; list: Member[] } | "error" | null>(null);
+  const [members, setMembers] = useState<{ groupId: string; list: Member[]; addressees: Addressee[] } | "error" | null>(null);
 
   useEffect(() => {
     if (groupId && groupId !== value.groupId) onChange({ groupId, audience: value.audience, to: [] });
   }, [groupId, value, onChange]);
 
+  const useAddressees = groups.find((g) => g.id === groupId)?.useAddressees ?? false;
+
   useEffect(() => {
     if (!groupId) return;
     let alive = true;
-    void request(api.members(groupId))
-      .then((r) => (r?.ok ? (r.json() as Promise<Member[]>) : Promise.reject()))
-      .then((list) => alive && setMembers({ groupId, list }))
+    const json = <T,>(r: Response | null) => (r?.ok ? (r.json() as Promise<T>) : Promise.reject());
+    void Promise.all([request(api.members(groupId)).then(json<Member[]>), useAddressees ? request(api.addressees(groupId)).then(json<Addressee[]>) : []])
+      .then(([list, addressees]) => alive && setMembers({ groupId, list, addressees }))
       .catch(() => alive && setMembers("error"));
     return () => {
       alive = false;
     };
-  }, [groupId]);
+  }, [groupId, useAddressees]);
 
-  const others = members && members !== "error" && members.groupId === groupId ? members.list.filter((m) => m.id !== me?.user.id) : null;
+  const current = members !== "error" && members?.groupId === groupId ? members : null;
+  const others = current ? current.list.filter((m) => m.id !== me?.user.id) : null;
+  const addressees = current?.addressees ?? [];
   const toggle = (id: string) =>
     onChange({ ...value, to: value.to.includes(id) ? value.to.filter((t) => t !== id) : [...value.to, id] });
   const ready = groupId !== null && (value.audience === "group" || value.to.length > 0);
@@ -111,7 +116,7 @@ export function SendSheet({ value, mode, busy, failed, onChange, onSend, onClose
           <div className={s.block}>
             {members === "error" ? <p className={s.error}>メンバーを読み込めませんでした。</p> : null}
             {others === null && members !== "error" ? <p className={s.note}>メンバーを読み込んでいます…</p> : null}
-            {others?.length === 0 ? <p className={s.note}>まだほかのメンバーがいません。招待リンクを送ってみてください。</p> : null}
+            {others?.length === 0 && addressees.length === 0 ? <p className={s.note}>まだほかのメンバーがいません。招待リンクを送ってみてください。</p> : null}
             {others && others.length > 0 ? (
               <div className={s.chips}>
                 {others.map((m) => (
@@ -120,6 +125,18 @@ export function SendSheet({ value, mode, busy, failed, onChange, onSend, onClose
                   </button>
                 ))}
               </div>
+            ) : null}
+            {addressees.length > 0 ? (
+              <>
+                <span className={s.label}>宛名（まだ参加していない人）</span>
+                <div className={s.chips}>
+                  {addressees.map((a) => (
+                    <button key={a.id} type="button" className={s.chip} aria-pressed={value.to.includes(a.id)} onClick={() => toggle(a.id)}>
+                      {a.name}
+                    </button>
+                  ))}
+                </div>
+              </>
             ) : null}
           </div>
         ) : null}
