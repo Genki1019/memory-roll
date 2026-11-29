@@ -1,0 +1,106 @@
+.slot {
+  --shelf-cam-w: calc(var(--tier-h) * 0.64);
+  position: relative;
+  flex: none;
+  width: var(--shelf-cam-w);
+  height: calc(var(--shelf-cam-w) * 1229 / 870);
+}
+
+.docked .small {
+  --cam-w: var(--shelf-cam-w);
+}
+
+.floating .large {
+  --cam-w: min(90vw, calc((100dvh - 120px) * 870 / 1229), 460px);
+}
+
+.docked {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+
+.docked[data-returning] {
+  z-index: calc(var(--z-ui) + 1);
+}
+
+.floating {
+  position: fixed;
+  z-index: calc(var(--z-ui) + 1);
+  left: 50%;
+  top: 50%;
+  translate: -50% -46%;
+}
+
+.hold {
+  position: relative;
+}
+
+.ejectWindow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 2px);
+  width: 40%;
+  aspect-ratio: 54 / 86;
+  translate: -50% 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ejectCheki {
+  position: absolute;
+  inset: 0;
+  padding: 11% 7.4% 0;
+  border-radius: var(--radius-cheki);
+  background: linear-gradient(175deg, var(--c-frame-hi), var(--c-frame) 60%, color-mix(in srgb, var(--c-frame) 92%, var(--c-page-shade)));
+  box-shadow: inset 0 -6px 8px -6px rgb(var(--shadow-ink) / 0.35);
+}
+
+.ejectPhoto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 46 / 62;
+  background:
+    radial-gradient(90% 80% at 40% 45%, var(--film-blank-hi), var(--film-blank-lo)),
+    var(--film-blank);
+  box-shadow: inset 0 0 0 1px rgb(var(--dark-ink) / 0.06), inset 1px 1px 2px rgb(var(--dark-ink) / 0.12);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ui);
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgb(var(--light-ink) / 0.25), transparent 60%),
+    rgb(var(--shadow-ink) / 0.45);
+  cursor: pointer;
+}
+
+.close {
+  position: fixed;
+  z-index: calc(var(--z-ui) + 2);
+  top: calc(env(safe-area-inset-top) + var(--space-4));
+  left: var(--edge-inset);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  letter-spacing: 0.1em;
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-page) 92%, transparent);
+  box-shadow: var(--shadow-contact), var(--shadow-near);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-press);
+}
+
+.close:active {
+  transform: scale(0.95);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}

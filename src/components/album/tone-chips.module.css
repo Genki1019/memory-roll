@@ -1,0 +1,41 @@
+.chips {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.chip {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--chip) 80%, white), var(--chip) 55%, color-mix(in srgb, var(--chip) 85%, var(--c-ink)));
+  box-shadow: var(--shadow-contact), inset 0 1px 0 rgb(var(--light-ink) / 0.5);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-press);
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--c-ink);
+  opacity: 0;
+  transition: opacity var(--dur-quick) ease-out;
+}
+
+.chip[aria-checked="true"]::after {
+  opacity: 0.7;
+}
+
+.chip:active {
+  transform: scale(0.9);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 4px;
+}

@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# memory roll
 
-## Getting Started
+一眼やチェキで撮った写真を、身内だけで「手触りのあるアルバム」として共有するWebアプリ（プロトタイプ段階）。
 
-First, run the development server:
+## 動かし方
 
 ```bash
+npm install
+cp .env.example .env.local   # 値を入れる（BETTER_AUTH_SECRET は openssl rand -base64 32 で作る）
+npm run db:migrate:local     # ローカルの D1 にテーブルを作る
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ブラウザで <http://127.0.0.1:3100> を開く。スマホサイズで見るのが基準。
+`RESEND_API_KEY` が空のときは、ログインのリンクが dev サーバーのターミナルに出る。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ドキュメント
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+docs/
+├── features.md      機能仕様。だれに何を見せるか、招待とログイン、写真、削除
+├── flow.md          業務フロー
+├── screens.md       画面 URL
+├── api.md           API URL と権限
+├── database.md      DB（D1 の表・R2 の写真・端末に保存するもの）
+├── architecture.md  コードの構成と、画面・演出の組み立て
+└── decisions/       設計判断の記録（ADR）
+```

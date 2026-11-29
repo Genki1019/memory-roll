@@ -1,0 +1,94 @@
+.plant {
+  --plant-w: clamp(84px, calc(var(--tier-h) * 0.56), 150px);
+  position: absolute;
+  right: var(--space-2);
+  top: calc(var(--tier-h) - var(--plant-w) * 0.92);
+  width: var(--plant-w);
+  height: calc(var(--plant-w) * 2);
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(1px 2px 1.5px rgb(var(--shadow-ink) / 0.18)) drop-shadow(4px 8px 8px rgb(var(--shadow-ink) / 0.1));
+}
+
+.front {
+  z-index: var(--z-scene-vine);
+}
+
+.leaf {
+  fill: var(--c-leaf);
+}
+
+.leaf[data-tone="light"] {
+  fill: var(--c-leaf-light);
+}
+
+.leaf[data-tone="dark"] {
+  fill: var(--c-leaf-dark);
+}
+
+.leafVein {
+  fill: none;
+  stroke: rgb(var(--light-ink) / 0.35);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.vineStem {
+  fill: none;
+  stroke: var(--c-vine);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.leafStalk {
+  fill: none;
+  stroke: var(--c-vine);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.soil {
+  fill: var(--c-cord);
+}
+
+.vine {
+  transform-box: view-box;
+  transform-origin: 50% 28%;
+  animation: sway var(--dur-sway) cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+.vine[data-sway="1"] {
+  animation-duration: var(--dur-sway-alt);
+  animation-delay: -3s;
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vine {
+    animation: none;
+  }
+}
+
+.pot {
+  fill: var(--c-pot);
+}
+
+.potRim {
+  fill: color-mix(in srgb, var(--c-pot) 80%, white);
+}
+
+.potStripe {
+  fill: none;
+  stroke: var(--c-pot-shade);
+  stroke-width: 2;
+  stroke-linecap: round;
+}

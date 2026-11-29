@@ -1,0 +1,25 @@
+.banner {
+  --env-color: var(--c-env-local);
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-env);
+  height: calc(var(--env-band) + env(safe-area-inset-top));
+  background: var(--env-color);
+  pointer-events: none;
+}
+
+.banner[data-env="staging"] {
+  --env-color: var(--c-env-staging);
+}
+
+.label {
+  position: absolute;
+  top: 100%;
+  right: var(--space-2);
+  padding: 0 var(--space-1);
+  border-radius: 0 0 var(--space-1) var(--space-1);
+  background: var(--env-color);
+  color: var(--c-on-accent);
+  font: 700 var(--env-label-size)/1.6 var(--font-stamp);
+  letter-spacing: 0.08em;
+}

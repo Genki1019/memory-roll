@@ -1,0 +1,68 @@
+.leaf {
+  --seam: 1px;
+  position: absolute;
+  top: 0;
+  left: calc(var(--page-w) * (var(--pages) - 1));
+  width: var(--page-w);
+  height: 100%;
+  transform-style: preserve-3d;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.strip {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: var(--strip-w);
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.strip[data-first] {
+  left: 0;
+}
+
+.stripFace {
+  position: absolute;
+  inset: 0 calc(-1 * var(--seam));
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.stripBack {
+  transform: rotateY(180deg);
+}
+
+.stripContent {
+  position: absolute;
+  top: 0;
+  width: var(--page-w);
+  height: 100%;
+}
+
+.stripShade,
+.stripSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stripShade.fromLeft {
+  background: linear-gradient(90deg, rgb(var(--shadow-ink)), transparent);
+}
+
+.stripShade.fromRight {
+  background: linear-gradient(270deg, rgb(var(--shadow-ink)), transparent);
+}
+
+.stripSheen.fromLeft {
+  background: linear-gradient(90deg, rgb(var(--light-ink) / 0.85), transparent);
+}
+
+.stripSheen.fromRight {
+  background: linear-gradient(270deg, rgb(var(--light-ink) / 0.85), transparent);
+}

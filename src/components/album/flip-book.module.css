@@ -1,0 +1,90 @@
+.cast {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.castRight {
+  left: 0;
+  background: linear-gradient(90deg, rgb(var(--shadow-ink) / 0.38), rgb(var(--shadow-ink) / 0.12) 30%, transparent);
+}
+
+.castLeft {
+  right: 0;
+  background: linear-gradient(270deg, rgb(var(--shadow-ink) / 0.38), rgb(var(--shadow-ink) / 0.12) 30%, transparent);
+}
+
+.corner {
+  position: absolute;
+  bottom: var(--cover-pad);
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity var(--dur-fade) ease-out;
+}
+
+.corner::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 32px;
+  height: 32px;
+  transition: transform var(--dur-lift) var(--ease-press);
+}
+
+.corner:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cornerRight {
+  right: var(--cover-pad);
+}
+
+.cornerRight::before {
+  right: 0;
+  border-bottom-right-radius: var(--radius-page);
+  background: linear-gradient(to top left, transparent 49%, rgb(var(--shadow-ink) / 0.18) 50%, var(--c-page-shade) 53%, color-mix(in srgb, var(--c-page) 60%, white) 80%);
+  clip-path: polygon(100% 0, 0 100%, 0 0);
+  transform-origin: 0 0;
+  filter: drop-shadow(-2px -2px 2px rgb(var(--shadow-ink) / 0.2));
+}
+
+.cornerLeft {
+  left: var(--cover-pad);
+}
+
+.cornerLeft::before {
+  left: 0;
+  border-bottom-left-radius: var(--radius-page);
+  background: linear-gradient(to top right, transparent 49%, rgb(var(--shadow-ink) / 0.18) 50%, var(--c-page-shade) 53%, color-mix(in srgb, var(--c-page) 60%, white) 80%);
+  clip-path: polygon(0 0, 100% 100%, 100% 0);
+  transform-origin: 100% 0;
+}
+
+.corner:active::before {
+  transform: scale(1.18);
+}
+
+@media (hover: hover) {
+  .corner:hover::before {
+    transform: scale(1.12);
+  }
+}
+
+.corner:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+[data-layout="single"] .cornerLeft {
+  display: none;
+}

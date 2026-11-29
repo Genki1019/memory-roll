@@ -1,0 +1,127 @@
+.book {
+  position: relative;
+  width: min(100%, 440px);
+  height: min(80dvh, 640px);
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--c-ink);
+}
+
+.leaves {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 0;
+}
+
+.tabs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-left: -1px;
+  padding: var(--space-4) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex: none;
+  width: 30px;
+  max-height: 9em;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-radius: 0 6px 6px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  font: var(--text-sm) var(--font-label);
+  letter-spacing: 0.12em;
+  color: var(--c-ink-soft);
+  background: color-mix(in srgb, var(--c-desk) 45%, var(--c-page));
+  box-shadow: 1px 1px 2px rgb(var(--shadow-ink) / 0.14), inset 4px 0 6px -4px rgb(var(--shadow-ink) / 0.18);
+  transform: translateX(-4px);
+  transition: transform var(--dur-settle) var(--ease-press), background var(--dur-fade) ease-out;
+}
+
+.tab[aria-current="page"] {
+  width: 34px;
+  font-weight: 700;
+  color: var(--c-ink);
+  background: var(--c-page);
+  box-shadow: 2px 1px 3px rgb(var(--shadow-ink) / 0.14);
+  transform: translateX(0);
+}
+
+@media (hover: hover) {
+  .tab:not([aria-current="page"]):hover {
+    transform: translateX(-1px);
+  }
+}
+
+.page {
+  composes: paperGrain from "../../styles/surfaces.module.css";
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  border-radius: 0 2px 2px 0;
+  background:
+    linear-gradient(90deg, rgb(var(--shadow-ink) / 0.2), rgb(var(--shadow-ink) / 0.06) var(--space-3), transparent var(--space-6)),
+    linear-gradient(270deg, rgb(var(--shadow-ink) / 0.05), transparent var(--space-4)),
+    var(--c-page);
+  box-shadow:
+    1px 1px 0 color-mix(in srgb, var(--c-page) 88%, var(--c-ink)),
+    2px 2px 0 var(--c-page),
+    3px 3px 0 color-mix(in srgb, var(--c-page) 85%, var(--c-ink)),
+    4px 4px 0 var(--c-page),
+    var(--shadow-resting);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-5) var(--space-4) var(--space-5) var(--space-5);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.page::-webkit-scrollbar {
+  display: none;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--c-ink-soft);
+}
+
+.book > .note {
+  align-self: start;
+  border-radius: var(--radius-cheki);
+  background: var(--c-page);
+  box-shadow: var(--shadow-resting);
+  padding: var(--space-6) var(--space-5);
+}
+
+.tab:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}

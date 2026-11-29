@@ -1,0 +1,158 @@
+.basket {
+  position: relative;
+  width: calc(var(--tier-h) * 0.5);
+  height: calc(var(--tier-h) * 0.68);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  z-index: var(--z-scene-board);
+  transform-origin: 50% 100%;
+  transition: transform var(--dur-lift) var(--ease-press);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.basket::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -4px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--shadow-ink) / 0.4), transparent);
+}
+
+.basket::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: -10%;
+  bottom: -3px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--shadow-ink) / 0.14), transparent);
+  translate: 12% 0;
+}
+
+.body {
+  position: absolute;
+  inset: 9% 0 0;
+  clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%);
+  border-radius: 0 0 6px 6px;
+  background:
+    linear-gradient(90deg, rgb(var(--shadow-ink) / 0.42), transparent 18%, rgb(var(--light-ink) / 0.16) 38%, transparent 62%, rgb(var(--shadow-ink) / 0.46)),
+    linear-gradient(180deg, rgb(var(--shadow-ink) / 0.3), transparent 14%, transparent 80%, rgb(var(--shadow-ink) / 0.28)),
+    conic-gradient(from 90deg at 50% 50%, rgb(var(--light-ink) / 0.2) 25%, rgb(var(--shadow-ink) / 0.1) 0 50%, rgb(var(--light-ink) / 0.2) 0 75%, rgb(var(--shadow-ink) / 0.1) 0) 0 0 / 14px 10px,
+    repeating-linear-gradient(90deg, rgb(var(--shadow-ink) / 0.22) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(180deg, var(--c-wicker-light) 0 1px, var(--c-wicker) 1px 4px, var(--c-wicker-dark) 4px 5px),
+    var(--c-wicker);
+}
+
+.body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: calc(var(--grain-opacity) * 3);
+  mix-blend-mode: multiply;
+}
+
+.rim {
+  position: absolute;
+  top: 6%;
+  left: -3%;
+  right: -3%;
+  height: 7%;
+  border-radius: var(--radius-control);
+  background:
+    repeating-linear-gradient(115deg, var(--c-wicker-light) 0 4px, var(--c-wicker) 4px 7px, var(--c-wicker-dark) 7px 8px);
+  box-shadow: inset 0 1px 0 rgb(var(--light-ink) / 0.5), 0 2px 3px rgb(var(--shadow-ink) / 0.25);
+}
+
+.mouth {
+  position: absolute;
+  top: -140%;
+  bottom: 30%;
+  left: 7%;
+  right: 7%;
+  overflow: hidden;
+}
+
+.peek {
+  --spine-w: clamp(30px, calc(var(--tier-h) * 0.19), 46px);
+  position: absolute;
+  bottom: calc(var(--tier-h) * -0.12);
+  left: calc(12% + var(--i) * 16%);
+  width: var(--spine-w);
+  height: calc(var(--tier-h) * 0.86);
+  rotate: calc(-3deg + var(--i) * 3deg);
+  transform-origin: 50% 100%;
+  transition: transform var(--dur-lift) var(--ease-press);
+}
+
+@media (hover: hover) {
+  .basket:hover {
+    transform: translateY(-1px);
+  }
+
+  .basket:hover .peek {
+    transform: translateY(-4px);
+  }
+}
+
+.basket:active {
+  transform: scale(0.96);
+}
+
+.basket:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--c-accent) 60%, transparent);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .basket,
+  .peek {
+    transition: none;
+  }
+}
+
+.basket[data-hot] {
+  transform: scale(1.06, 1.04);
+}
+
+.basket[data-hot] .rim {
+  box-shadow: inset 0 1px 0 rgb(var(--light-ink) / 0.5), 0 0 0 3px color-mix(in srgb, var(--c-accent) 45%, transparent);
+}
+
+.toast {
+  position: fixed;
+  z-index: calc(var(--z-ui) + 5);
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + var(--space-5));
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-4));
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  font: var(--text-base) var(--font-body);
+  color: var(--c-page);
+  background: color-mix(in srgb, var(--c-ink) 88%, transparent);
+  box-shadow: var(--shadow-near);
+}
+
+.undo {
+  composes: small from "../../styles/controls.module.css";
+  flex: none;
+  background: var(--c-page);
+}
+
+.notice {
+  composes: toast;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--space-4);
+  line-height: 1.5;
+}

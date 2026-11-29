@@ -1,0 +1,110 @@
+.targets {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 60% 40%;
+  z-index: 3;
+}
+
+.targets .target {
+  position: relative;
+}
+
+.target {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-cheki);
+  background: transparent;
+  cursor: text;
+  z-index: 3;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.target:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: -2px;
+}
+
+.target[data-empty]::after {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 8px;
+  border-radius: var(--radius-control);
+  font-family: var(--font-body);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--c-ink-soft);
+  background: rgb(var(--light-ink) / 0.7);
+  box-shadow: inset 0 0 0 1px rgb(var(--shadow-ink) / 0.12);
+  transition: transform var(--dur-press) var(--ease-press);
+}
+
+.target[data-kind="note"][data-empty]::after {
+  content: "＋ ひとこと";
+  bottom: 9%;
+}
+
+.target[data-kind="title"][data-empty]::after {
+  content: "＋ タイトル";
+  bottom: 0;
+}
+
+.target[data-kind="subtitle"][data-empty]::after {
+  content: "＋ サブタイトル";
+  top: 16%;
+}
+
+.target:active::after {
+  transform: scale(0.94);
+}
+
+.liningWord {
+  max-width: 80%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font-size: calc(var(--page-w) * 0.06 * var(--hand-size));
+  white-space: pre-wrap;
+  text-wrap: balance;
+  cursor: text;
+  rotate: -1deg;
+}
+
+.titleTap {
+  position: relative;
+}
+
+.titleHit {
+  position: absolute;
+  inset: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: text;
+}
+
+.titleHit:focus-visible {
+  outline: 2px solid var(--c-accent);
+}
+
+.liningWord[data-empty] {
+  font-size: var(--text-sm);
+  color: var(--c-ink-soft);
+  box-shadow: inset 0 0 0 1px dashed rgb(var(--shadow-ink) / 0.2);
+  outline: 1px dashed rgb(var(--shadow-ink) / 0.25);
+  outline-offset: -1px;
+}
+
+.liningWord[data-empty] span {
+  color: inherit;
+}
+
+.liningWord:focus-visible {
+  outline: 2px solid var(--c-accent);
+}

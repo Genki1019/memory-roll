@@ -1,0 +1,93 @@
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  cursor: zoom-out;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--shadow-ink) / 0.6);
+}
+
+.lightbox > :not(.backdrop) {
+  position: relative;
+}
+
+.lightboxStage {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.chekiLarge {
+  position: relative;
+  inset: auto;
+  box-shadow: var(--shadow-lifted);
+}
+
+.developStage {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+.devLayers {
+  position: absolute;
+  top: 11cqw;
+  left: 7.4cqw;
+  width: calc(100% - 14.8cqw);
+  aspect-ratio: 46 / 62;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.devLayers[data-orientation="landscape"] {
+  top: 4.7cqw;
+  left: 6.9cqw;
+  width: auto;
+  height: calc(100% - 9.4cqw);
+  aspect-ratio: 62 / 46;
+}
+
+.devMilk,
+.devDodge,
+.devCast,
+.devMono {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.devMilk {
+  background: radial-gradient(90% 80% at 40% 45%, var(--develop-milk-hi), var(--develop-milk-lo));
+}
+
+.devDodge {
+  background: radial-gradient(85% 75% at 42% 40%, var(--develop-dodge-1) 0%, var(--develop-dodge-2) 55%, var(--develop-dodge-3) 100%);
+  mix-blend-mode: color-dodge;
+}
+
+.devCast {
+  background: var(--develop-cast);
+  mix-blend-mode: color;
+}
+
+.devMono {
+  background: var(--develop-mono);
+  mix-blend-mode: saturation;
+}
+
+.lightboxHint {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  letter-spacing: 0.1em;
+  color: rgb(var(--light-ink) / 0.75);
+}

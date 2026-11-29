@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "memory-roll",
+  "main": "worker.ts",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "memory-roll", "database_id": "74719d9a-cc3c-43d7-a219-f83206dee195", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "memory-roll-photos" }],
+  "triggers": { "crons": ["0 18 * * *"] },
+  "env": {
+    "staging": {
+      "name": "memory-roll-staging",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "memory-roll-staging", "database_id": "42413f0f-801b-44a8-8197-5ef8b6f9ec56", "migrations_dir": "migrations" }
+      ],
+      "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "memory-roll-photos-staging" }],
+      "triggers": { "crons": [] }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+.flyer {
+  position: absolute;
+  transform-origin: 0 50%;
+}
+
+.lens {
+  position: absolute;
+  inset: 0;
+  perspective: 1600px;
+  perspective-origin: 0 50%;
+}
+
+.turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+}
+
+.spineFace {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--spine-w));
+  width: var(--spine-w);
+  height: 100%;
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+  backface-visibility: hidden;
+}
+
+.spineArt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+}
+
+.front,
+.back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+  border-radius: var(--radius-book) 2px 2px var(--radius-book);
+  background: var(--c-cover);
+}
+
+.lining {
+  position: absolute;
+  inset: var(--cover-pad) 0 var(--cover-pad) var(--cover-pad);
+}

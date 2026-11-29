@@ -1,0 +1,26 @@
+.overlay {
+  composes: flightOverlay from "../../styles/surfaces.module.css";
+}
+
+.album {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.overlay[data-flying] :global([data-album-book]) {
+  visibility: hidden;
+}
+
+.overlay[data-left-hidden] :global([data-left]),
+.overlay[data-left-hidden] :global([data-album-book] button) {
+  visibility: hidden;
+}
+
+.overlay[data-left-hidden] :global([data-layout="single"] [data-book-board])::before {
+  visibility: hidden;
+}
+
+.overlay[data-left-hidden] :global([data-layout="spread"] [data-book-board]) {
+  clip-path: inset(0 0 0 50%);
+}

@@ -1,0 +1,61 @@
+.divider {
+  container-type: inline-size;
+  position: relative;
+  width: 93%;
+  aspect-ratio: 54 / 86;
+  border-radius: 1px;
+  background:
+    linear-gradient(170deg, color-mix(in srgb, var(--c-divider) 80%, white), var(--c-divider) 55%, color-mix(in srgb, var(--c-divider) 88%, var(--c-ink)));
+  box-shadow: var(--shadow-contact), var(--shadow-near);
+}
+
+.divider::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 120px 120px;
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.dividerBody {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+  padding: 10cqw 8cqw;
+  text-align: center;
+  color: var(--c-divider-ink);
+}
+
+.dividerLabel {
+  font-family: var(--font-label);
+  font-size: 6cqw;
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+}
+
+.dividerRule {
+  width: 22cqw;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.dividerTitle {
+  font-size: calc(13cqw * var(--hand-size));
+  color: inherit;
+  text-wrap: balance;
+}
+
+.dividerPeriod {
+  font-family: var(--font-stamp);
+  font-size: 5.5cqw;
+  letter-spacing: 0.1em;
+  opacity: 0.75;
+}

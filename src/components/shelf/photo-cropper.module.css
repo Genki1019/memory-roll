@@ -1,0 +1,46 @@
+.cropper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cropper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: var(--grain-opacity);
+  pointer-events: none;
+}
+
+.box {
+  position: relative;
+  flex: 1;
+}
+
+.container {
+  background: rgb(var(--shadow-ink) / 0.9);
+  touch-action: none;
+}
+
+.area {
+  border: 0 !important;
+  border-radius: var(--radius-cheki);
+  outline: 6px solid var(--c-page);
+  color: rgb(var(--shadow-ink) / 0.6) !important;
+}
+
+.area::before,
+.area::after {
+  border-color: rgb(var(--light-ink) / 0.22) !important;
+}
+
+.hint {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-hand);
+  font-size: var(--text-base);
+  text-align: center;
+  color: var(--lcd-ink);
+}

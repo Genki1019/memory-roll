@@ -1,0 +1,167 @@
+.room {
+  composes: deskGrain from "../../styles/surfaces.module.css";
+  --row-w: min(calc(100vw - 2 * var(--space-4)), 760px);
+  --tier-h: clamp(160px, min(24dvh, 40vw), 280px);
+
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: calc(env(safe-area-inset-top) + var(--space-6)) var(--space-4)
+    calc(env(safe-area-inset-bottom) + var(--space-7));
+  background:
+    radial-gradient(
+      110% 70% at 12% 0%,
+      color-mix(in srgb, var(--c-wall) 60%, white) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      120% 80% at 95% 105%,
+      var(--c-wall-shade) 0%,
+      transparent 60%
+    ),
+    var(--c-wall);
+  color: var(--c-ink);
+  overflow-x: hidden;
+}
+
+.header {
+  composes: screenHeader from "../../styles/surfaces.module.css";
+}
+
+.headerLabel {
+  composes: screenLabel from "../../styles/surfaces.module.css";
+}
+
+.headerTitle {
+  composes: screenTitle from "../../styles/surfaces.module.css";
+}
+
+.tier {
+  position: relative;
+  width: var(--row-w);
+}
+
+.items {
+  position: relative;
+  height: var(--tier-h);
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+}
+
+.albums {
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding-top: var(--space-5);
+  height: calc(var(--tier-h) + var(--space-5));
+  margin-top: calc(-1 * var(--space-5));
+  scrollbar-width: none;
+}
+
+.albums::-webkit-scrollbar {
+  display: none;
+}
+
+.floor {
+  position: relative;
+  width: var(--row-w);
+  height: calc(var(--tier-h) * 0.84);
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+  padding: 0 var(--space-5) calc(var(--tier-h) * 0.07);
+  margin-top: clamp(var(--space-7), 12dvh, 160px);
+}
+
+.floor::before,
+.floor::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+}
+
+.floor::before {
+  top: calc(100% - var(--tier-h) * 0.16);
+  bottom: calc(-1 * (env(safe-area-inset-bottom) + var(--space-7)));
+  background:
+    repeating-linear-gradient(90deg, transparent 0 119px, rgb(var(--shadow-ink) / 0.07) 119px 120px),
+    linear-gradient(180deg, rgb(var(--shadow-ink) / 0.12), transparent 30%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c-floor) 88%, var(--c-wood-edge)), var(--c-floor));
+}
+
+.floor::after {
+  top: calc(100% - var(--tier-h) * 0.16 - 8px);
+  height: 8px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-wood-light) 80%, white), var(--c-wood) 40%, var(--c-wood-edge));
+  box-shadow: 0 1px 2px rgb(var(--shadow-ink) / 0.18);
+}
+
+.board {
+  position: relative;
+  z-index: var(--z-scene-board);
+  height: 20px;
+  margin: 0 calc(-1 * var(--space-2));
+  border-radius: 1px 1px 3px 3px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c-wood-light) 85%, white) 0,
+    var(--c-wood-light) 6px,
+    color-mix(in srgb, var(--c-wood) 80%, var(--c-wood-light)) 7px,
+    var(--c-wood) 16px,
+    var(--c-wood-edge) 20px
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--light-ink) / 0.6),
+    inset 0 -1px 0 rgb(var(--shadow-ink) / 0.18),
+    0 2px 2px rgb(var(--shadow-ink) / 0.2),
+    4px 10px 14px rgb(var(--shadow-ink) / 0.16),
+    10px 24px 40px rgb(var(--shadow-ink) / 0.14);
+}
+
+.board::after {
+  content: "";
+  position: absolute;
+  inset: 7px 0 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 23px,
+      rgb(var(--shadow-ink) / 0.045) 23px 24px,
+      transparent 24px 61px,
+      rgb(var(--shadow-ink) / 0.03) 61px 63px,
+      transparent 63px 97px
+    ),
+    linear-gradient(180deg, rgb(var(--light-ink) / 0.18), transparent 40%);
+  opacity: 1;
+  mix-blend-mode: multiply;
+  border-radius: inherit;
+}
+
+.boardTag {
+  position: absolute;
+  z-index: 1;
+  left: var(--space-4);
+  top: 4px;
+  padding: 1px var(--space-2);
+  border-radius: 1px;
+  font-family: var(--font-body);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  color: var(--c-ink-soft);
+  background: var(--c-page);
+  box-shadow:
+    var(--shadow-contact),
+    inset 0 0 0 1px rgb(var(--shadow-ink) / 0.08);
+  rotate: -1deg;
+}
+

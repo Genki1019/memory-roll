@@ -1,0 +1,123 @@
+.stage {
+  --cam-w: min(60vw, 300px);
+  --cam-h: calc(var(--cam-w) * var(--cam-h-ratio));
+  --cam-d: calc(var(--cam-w) * var(--cam-d-ratio));
+  position: relative;
+  width: var(--cam-w);
+  height: var(--cam-h);
+  perspective: calc(var(--cam-w) * 3.2);
+}
+
+.lift {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.box {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.box:focus-visible {
+  outline: none;
+}
+
+.box:focus-visible .front,
+.box:focus-visible .back {
+  filter: drop-shadow(0 0 0.5px var(--c-accent)) drop-shadow(0 0 6px var(--c-accent));
+}
+
+.facePlane {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.front,
+.back {
+  inset: 0;
+}
+
+.front {
+  transform: translateZ(calc(var(--cam-d) / 2));
+}
+
+.back {
+  transform: rotateY(180deg) translateZ(calc(var(--cam-d) / 2));
+}
+
+.side {
+  --overlap: 2px;
+  top: 0;
+  left: calc(50% - var(--cam-d) / 2 - var(--overlap));
+  width: calc(var(--cam-d) + var(--overlap) * 2);
+  height: 100%;
+}
+
+.core {
+  --inset: 6px;
+  position: absolute;
+  top: var(--inset);
+  bottom: var(--inset);
+  background: var(--cam-silver-mid);
+}
+
+.coreWide {
+  left: calc(var(--cam-d) / 2);
+  right: calc(var(--cam-d) / 2);
+}
+
+.right {
+  transform: rotateY(90deg) translateZ(calc(var(--cam-w) / 2 - 1px));
+}
+
+.left {
+  transform: rotateY(-90deg) translateZ(calc(var(--cam-w) / 2 - 1px));
+}
+
+.face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.press {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--dur-quick) var(--ease-press);
+}
+
+.press:active {
+  transform: scale(0.92) translateY(2%);
+}
+
+.viewport {
+  position: absolute;
+  overflow: hidden;
+  border-radius: calc(var(--cam-w) * var(--cam-screen-r-ratio));
+}
+
+.glass {
+  position: absolute;
+  pointer-events: none;
+}
+
+.shadow {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: calc(var(--cam-h) * -0.07);
+  height: calc(var(--cam-h) * 0.14);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--cam-shadow) / 0.38), rgb(var(--cam-shadow) / 0.12) 60%, transparent);
+  pointer-events: none;
+}
+
+.lever {
+  cursor: pointer;
+}

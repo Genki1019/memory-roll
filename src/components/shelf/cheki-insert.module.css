@@ -1,0 +1,29 @@
+.card {
+  position: fixed;
+  z-index: calc(var(--z-ui) + 13);
+  display: grid;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.paper {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-cheki);
+  background: var(--c-frame);
+  box-shadow: 0 2px 4px rgb(var(--dark-ink) / 0.3), 0 18px 40px rgb(var(--dark-ink) / 0.35);
+}
+
+.window {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-photo-empty);
+}
+
+.window img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

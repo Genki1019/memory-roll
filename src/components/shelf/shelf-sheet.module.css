@@ -1,0 +1,38 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ui);
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgb(var(--light-ink) / 0.25), transparent 60%),
+    rgb(var(--shadow-ink) / 0.45);
+}
+
+.scrim[data-placement="floor"] {
+  place-items: end center;
+}
+
+.holder {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: min(100%, 440px);
+}
+
+.holder[data-placement="floor"] {
+  width: min(100%, 560px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close {
+    transition: none;
+  }
+}
+
+.close {
+  composes: soft from "../../styles/controls.module.css";
+  padding: 0 var(--space-5);
+  letter-spacing: 0.1em;
+}

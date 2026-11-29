@@ -1,0 +1,74 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-ui) + 10);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(var(--shadow-ink) / 0.32);
+}
+
+.dialog {
+  composes: paperGrain from "../../styles/surfaces.module.css";
+  position: relative;
+  width: min(100%, 340px);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: var(--radius-cheki);
+  background: var(--c-page);
+  box-shadow: var(--shadow-resting);
+  font-family: var(--font-body);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--c-ink);
+}
+
+.text {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--c-ink-soft);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost,
+  .primary {
+    transition: none;
+  }
+}
+
+.ghost {
+  composes: ghost from "../../styles/controls.module.css";
+}
+
+.primary {
+  composes: primary from "../../styles/controls.module.css";
+}
+
+.field {
+  margin-bottom: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  color: var(--c-ink-soft);
+}
+
+.input {
+  composes: input from "../../styles/controls.module.css";
+}
+
+.field .input {
+  font-family: var(--font-hand);
+}

@@ -1,0 +1,79 @@
+.margin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2%;
+  margin: 0;
+  padding: 0 16%;
+  text-align: center;
+  white-space: nowrap;
+  font-size: calc(var(--page-w) * 0.056 * var(--hand-size));
+  color: var(--c-ink-soft);
+  rotate: -1.5deg;
+}
+
+.lining {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 9px, color-mix(in srgb, var(--c-page-shade) 28%, transparent) 9px 10px),
+    linear-gradient(170deg, var(--c-page), var(--c-page-shade));
+}
+
+.fromTag {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--page-w) * 0.13);
+  left: calc(var(--page-w) * 0.08);
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  padding-bottom: 0.25em;
+  rotate: -7deg;
+  transform-origin: 0 100%;
+  color: var(--c-ink);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 55%, transparent), transparent) bottom / 100% 1.5px no-repeat;
+}
+
+.fromLabel {
+  font-family: var(--font-stamp);
+  font-size: calc(var(--page-w) * 0.038);
+  font-style: italic;
+  letter-spacing: 0.12em;
+  color: var(--c-ink-soft);
+}
+
+.fromName {
+  font-size: calc(var(--page-w) * 0.075 * var(--hand-size));
+  line-height: 1;
+}
+
+.liningInner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.liningLabel {
+  font-family: var(--font-label);
+  font-size: var(--text-3xs);
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  color: var(--c-ink-soft);
+}
+
+.liningTitle {
+  font-size: calc(var(--page-w) * 0.12 * var(--hand-size));
+  rotate: -2deg;
+}
+
+.liningNote {
+  max-width: 78%;
+  font-size: calc(var(--page-w) * 0.058 * var(--hand-size));
+  text-align: center;
+  white-space: pre-wrap;
+  text-wrap: balance;
+  rotate: -1deg;
+}

@@ -1,0 +1,128 @@
+.finish:disabled,
+.error {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + var(--space-4) + 64px);
+  translate: -50% 0;
+  z-index: 10;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--c-on-accent);
+  background: color-mix(in srgb, var(--c-accent) 85%, var(--c-ink));
+}
+
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + var(--space-4) + 64px);
+  translate: -50% 0;
+  z-index: 10;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  white-space: nowrap;
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-page) 92%, transparent);
+  box-shadow: var(--shadow-contact), var(--shadow-near);
+}
+
+.hint a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.empty {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  color: var(--c-ink-soft);
+  background: var(--c-desk);
+}
+
+.empty p {
+  margin: 0;
+}
+
+.panel {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + var(--space-4));
+  translate: -50% 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--c-page) 88%, transparent);
+  box-shadow: var(--shadow-contact), var(--shadow-near);
+  backdrop-filter: blur(6px);
+}
+
+.panelLabel {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--c-ink-soft);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(var(--shadow-ink) / 0.32);
+}
+
+.dialog {
+  width: min(100%, 340px);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: 10px;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--c-page) 70%, white), var(--c-page));
+  box-shadow: var(--shadow-near), 0 20px 40px rgb(var(--shadow-ink) / 0.2);
+  font-family: var(--font-body);
+}
+
+.dialogTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.dialogText {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-base);
+  color: var(--c-ink-soft);
+}
+
+.dialogFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.error a {
+  color: inherit;
+}
+
+.ghost {
+  composes: ghost from "../../styles/controls.module.css";
+}
+
+.danger {
+  composes: dangerSolid from "../../styles/controls.module.css";
+}

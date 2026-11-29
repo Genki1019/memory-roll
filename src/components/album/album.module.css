@@ -1,0 +1,252 @@
+.desk {
+  composes: deskGrain from "../../styles/surfaces.module.css";
+  --pages: 2;
+  --page-w: min(calc((100vw - 2 * var(--space-4) - 2 * var(--cover-pad)) / 2), calc((100dvh - 200px) / 1.62), 300px);
+  --page-h: calc(var(--page-w) * 1.62);
+  --cover-pad: 9px;
+
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: calc(env(safe-area-inset-top) + var(--space-5)) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-6));
+  background:
+    radial-gradient(120% 80% at 15% 0%, color-mix(in srgb, var(--c-desk) 70%, white) 0%, transparent 60%),
+    radial-gradient(120% 90% at 90% 110%, var(--c-desk-shade) 0%, transparent 65%),
+    var(--c-desk);
+  color: var(--c-on-desk);
+  overflow: hidden;
+}
+
+.desk[data-layout="single"] {
+  --pages: 1;
+  --page-w: min(calc(100vw - 2 * var(--space-4) - 2 * var(--cover-pad) - 6px), calc((100dvh - 210px) / 1.62), 420px);
+}
+
+.desk[data-layout="single"] .cover {
+  background:
+    linear-gradient(90deg, rgb(var(--dark-ink) / 0.16), transparent 4%),
+    linear-gradient(160deg, color-mix(in srgb, var(--c-cover) 85%, white), var(--c-cover) 40%, var(--c-cover-edge));
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.desk[data-layout="single"] .cover::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: calc(var(--page-w) + var(--cover-pad));
+  border-radius: 4px 0 0 4px;
+  background:
+    linear-gradient(270deg, rgb(var(--dark-ink) / 0.16), transparent 4%),
+    linear-gradient(200deg, color-mix(in srgb, var(--c-cover) 85%, white), var(--c-cover) 40%, var(--c-cover-edge));
+  box-shadow: var(--shadow-book);
+}
+
+.desk[data-layout="single"] .spread [data-left] {
+  position: absolute;
+  top: 0;
+  right: 100%;
+}
+
+.header {
+  composes: screenHeader from "../../styles/surfaces.module.css";
+}
+
+.label {
+  composes: screenLabel from "../../styles/surfaces.module.css";
+}
+
+.title {
+  composes: screenTitle from "../../styles/surfaces.module.css";
+}
+
+.footer {
+  min-height: 20px;
+}
+
+.footer .stamp {
+  color: var(--c-on-desk-soft);
+}
+
+.stamp {
+  font-family: var(--font-stamp);
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  color: var(--c-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.hand {
+  font-family: var(--font-hand);
+  color: var(--c-ink);
+  line-height: 1.35;
+}
+
+.book {
+  position: relative;
+  width: calc(var(--page-w) * var(--pages) + var(--cover-pad) * 2);
+  height: calc(var(--page-h) + var(--cover-pad) * 2);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-book);
+  background:
+    linear-gradient(90deg, transparent 47%, rgb(var(--dark-ink) / 0.12) 50%, transparent 53%),
+    linear-gradient(160deg, color-mix(in srgb, var(--c-cover) 85%, white), var(--c-cover) 40%, var(--c-cover-edge));
+  box-shadow: var(--shadow-book), inset 1px 1px 0 rgb(var(--light-ink) / 0.35), inset -1px -1px 0 rgb(var(--dark-ink) / 0.12);
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--grain);
+  opacity: 0.18;
+  mix-blend-mode: soft-light;
+}
+
+.spread {
+  position: absolute;
+  inset: var(--cover-pad);
+  display: flex;
+  perspective: calc(var(--page-w) * 9);
+  perspective-origin: 50% 40%;
+}
+
+.slot {
+  position: relative;
+  width: var(--page-w);
+  height: 100%;
+}
+
+.gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--page-w) * (var(--pages) - 1));
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgb(var(--shadow-ink) / 0.1), rgb(var(--shadow-ink) / 0.28) 50%, rgb(var(--shadow-ink) / 0.1));
+  z-index: 2;
+  pointer-events: none;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--c-page) 70%, white), var(--c-page) 45%, var(--c-page-shade));
+  isolation: isolate;
+}
+
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 160px 160px;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.left {
+  border-radius: var(--radius-page) 2px 2px var(--radius-page);
+}
+
+.left::before {
+  background: linear-gradient(270deg, rgb(var(--shadow-ink) / 0.24), rgb(var(--shadow-ink) / 0.08) 7%, transparent 18%),
+    linear-gradient(90deg, rgb(var(--light-ink) / 0.25), transparent 4%);
+}
+
+.right {
+  border-radius: 2px var(--radius-page) var(--radius-page) 2px;
+}
+
+.right::before {
+  background: linear-gradient(90deg, rgb(var(--shadow-ink) / 0.2), rgb(var(--shadow-ink) / 0.06) 7%, transparent 18%),
+    linear-gradient(270deg, rgb(var(--shadow-ink) / 0.06), transparent 4%);
+}
+
+.pockets {
+  position: absolute;
+  inset: 3.5% 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, 44%);
+  justify-content: space-evenly;
+  row-gap: 3.2%;
+}
+
+.pocket {
+  position: relative;
+  aspect-ratio: 58 / 90;
+  display: grid;
+  place-items: center;
+  --notch-rx: 15%;
+  --notch-ry: 4.5%;
+  --notch-mask: radial-gradient(var(--notch-rx) var(--notch-ry) at 50% 0, transparent 96%, rgb(var(--dark-ink)) 100%);
+  border-radius: var(--radius-cheki);
+  box-shadow: 0 1px 0 rgb(var(--light-ink) / 0.6);
+  background: rgb(var(--light-ink) / 0.18);
+}
+
+.pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--c-pocket-edge);
+  -webkit-mask: var(--notch-mask);
+  mask: var(--notch-mask);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pocket::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(var(--notch-rx) * 2);
+  height: var(--notch-ry);
+  transform: translateX(-50%);
+  border: 1px solid var(--c-pocket-edge);
+  border-top: 0;
+  border-radius: 0 0 999px 999px;
+  box-shadow: 0 1px 0 rgb(var(--light-ink) / 0.45);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pocketFilm {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask: var(--notch-mask);
+  mask: var(--notch-mask);
+  background: linear-gradient(118deg, rgb(var(--light-ink) / 0.3) 0%, rgb(var(--light-ink) / 0.07) 22%, transparent 34%, transparent 62%, rgb(var(--light-ink) / 0.1) 70%, transparent 78%);
+  mix-blend-mode: screen;
+}

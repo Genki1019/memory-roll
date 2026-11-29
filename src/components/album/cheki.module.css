@@ -1,0 +1,136 @@
+.cheki {
+  position: relative;
+  width: 93%;
+  aspect-ratio: 54 / 86;
+  border-radius: var(--radius-cheki);
+  box-shadow: var(--shadow-resting);
+  cursor: zoom-in;
+  transition: transform var(--dur-settle) var(--ease-press), box-shadow var(--dur-settle) var(--ease-press);
+}
+
+.cheki:active {
+  transform: scale(0.97);
+  box-shadow: var(--shadow-contact), var(--shadow-near);
+}
+
+@media (hover: hover) {
+  .cheki[data-photo]:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: var(--shadow-contact), 4px 7px 10px rgb(var(--shadow-ink) / 0.16), 10px 18px 32px rgb(var(--shadow-ink) / 0.16);
+  }
+}
+
+.chekiCard {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-cheki);
+  background: linear-gradient(175deg, color-mix(in srgb, var(--c-frame) 80%, white), var(--c-frame) 60%, color-mix(in srgb, var(--c-frame) 94%, var(--c-page-shade)));
+}
+
+.chekiTurned {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 86 / 54);
+  height: calc(100% * 54 / 86);
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.chekiBody {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 11cqw 7.4cqw 0;
+}
+
+.chekiBody[data-orientation="landscape"] {
+  flex-direction: row;
+  padding: 4.7cqw 0 4.7cqw 6.9cqw;
+}
+
+.chekiPhoto {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 46 / 62;
+  overflow: hidden;
+  background: var(--c-photo-back);
+}
+
+.chekiBody[data-orientation="landscape"] .chekiPhoto {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 62 / 46;
+}
+
+.chekiPhoto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.9) contrast(0.96);
+}
+
+.chekiPhoto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background-image: var(--grain);
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  box-shadow: inset 0 0 0 1px rgb(var(--dark-ink) / 0.1), inset 1px 1px 2px rgb(var(--dark-ink) / 0.3);
+  pointer-events: none;
+}
+
+.chekiFoot {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5cqw;
+  padding: 0 3cqw;
+  text-align: center;
+}
+
+.chekiFoot .note {
+  font-size: calc(7.2cqw * var(--hand-size));
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chekiFoot .date {
+  font-size: 3.6cqw;
+}
+
+.chekiBody[data-orientation="landscape"] .chekiFoot {
+  flex-direction: row-reverse;
+  padding: 2cqw 0;
+  gap: 1.6cqw;
+}
+
+.chekiBody[data-orientation="landscape"] .chekiFoot .note,
+.chekiBody[data-orientation="landscape"] .chekiFoot .date {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  max-height: 100%;
+}
+
+.chekiBody[data-orientation="landscape"] .chekiFoot .note {
+  font-size: calc(4.4cqw * var(--hand-size));
+  display: block;
+  overflow: hidden;
+}
+
+.chekiBody[data-orientation="landscape"] .chekiFoot .date {
+  font-size: 2.2cqw;
+}

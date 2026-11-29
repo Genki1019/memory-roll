@@ -1,0 +1,108 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-ui) + 10);
+  background: var(--lcd-bg-deep);
+}
+
+.stage {
+  position: fixed;
+  z-index: calc(var(--z-ui) + 11);
+  left: 50%;
+  top: 50%;
+  margin-left: calc(var(--stage-w) / -2);
+  margin-top: calc(var(--stage-w) * 4 / 3 / -2);
+  width: var(--stage-w);
+  height: calc(var(--stage-w) * 4 / 3);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(var(--light-ink) / 0.06), 0 20px 60px rgb(var(--dark-ink) / 0.5);
+}
+
+.bar {
+  position: fixed;
+  z-index: calc(var(--z-ui) + 12);
+  left: max(var(--space-4), 50% - var(--stage-w) / 2);
+  right: max(var(--space-4), 50% - var(--stage-w) / 2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--lcd-ink);
+}
+
+.bar[data-edge="top"] {
+  top: calc(env(safe-area-inset-top) + var(--space-3));
+}
+
+.bar[data-edge="bottom"] {
+  bottom: calc(env(safe-area-inset-bottom) + var(--space-4));
+}
+
+.textButton,
+.arrow {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  letter-spacing: 0.08em;
+  color: inherit;
+  background: rgb(var(--light-ink) / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(var(--light-ink) / 0.14);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-quick) var(--ease-press), background-color var(--dur-quick) ease-out;
+}
+
+.arrow {
+  position: fixed;
+  z-index: calc(var(--z-ui) + 12);
+  top: 50%;
+  width: 52px;
+  margin-top: -22px;
+  padding: 0;
+  color: var(--lcd-ink);
+}
+
+.arrow[data-side="left"] {
+  left: max(var(--space-2), 50% - var(--stage-w) / 2 - 52px - var(--space-4));
+}
+
+.arrow[data-side="right"] {
+  right: max(var(--space-2), 50% - var(--stage-w) / 2 - 52px - var(--space-4));
+}
+
+.bar[data-edge="bottom"] {
+  justify-content: center;
+}
+
+.textButton:active,
+.arrow:active {
+  transform: scale(0.94);
+  background: rgb(var(--light-ink) / 0.16);
+}
+
+.textButton:focus-visible,
+.arrow:focus-visible {
+  outline: 2px solid var(--lcd-accent);
+  outline-offset: 2px;
+}
+
+.chevronLeft,
+.chevronRight {
+  width: 9px;
+  height: 9px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+
+.chevronLeft {
+  transform: translateX(2px) rotate(45deg);
+}
+
+.chevronRight {
+  transform: translateX(-2px) rotate(-135deg);
+}

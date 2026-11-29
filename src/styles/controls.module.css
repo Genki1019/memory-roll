@@ -1,0 +1,120 @@
+.pill {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  font: var(--text-md) var(--font-body);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-press), opacity var(--dur-fade) ease-out, background var(--dur-fade) ease-out;
+}
+
+.pill:active {
+  transform: scale(0.96);
+}
+
+.pill:disabled,
+.pill[aria-disabled] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.pill:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--c-accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.primary {
+  composes: pill;
+  color: var(--c-on-accent);
+  background: var(--c-accent);
+  box-shadow: var(--shadow-contact), var(--shadow-near);
+}
+
+.ghost {
+  composes: pill;
+  color: var(--c-ink-soft);
+  background: transparent;
+}
+
+.soft {
+  composes: pill;
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-page) 92%, transparent);
+  box-shadow: var(--shadow-contact), var(--shadow-near);
+}
+
+.small {
+  composes: pill;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-base);
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-desk) 60%, var(--c-page));
+  box-shadow: var(--shadow-contact);
+}
+
+.danger {
+  composes: pill;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: color-mix(in srgb, var(--c-accent) 70%, var(--c-ink));
+  background: transparent;
+}
+
+.danger[data-armed],
+.dangerSolid {
+  color: var(--c-on-accent);
+  background: color-mix(in srgb, var(--c-accent) 75%, var(--c-ink));
+}
+
+.dangerSolid {
+  composes: pill;
+  box-shadow: var(--shadow-contact), var(--shadow-near);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--c-pocket-edge);
+  border-radius: 0;
+  font: var(--text-xl) var(--font-body);
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-desk) 25%, transparent);
+}
+
+.input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--c-accent) 60%, transparent);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .primary:not(:disabled):hover,
+  .soft:not(:disabled):hover,
+  .dangerSolid:not(:disabled):hover {
+    box-shadow: var(--shadow-lifted);
+    transform: translateY(-1px);
+  }
+
+  .small:not(:disabled):hover {
+    background: color-mix(in srgb, var(--c-desk) 80%, var(--c-page));
+  }
+
+  .danger:not(:disabled, [data-armed]):hover {
+    background: color-mix(in srgb, var(--c-accent) 10%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    transition: none;
+  }
+}

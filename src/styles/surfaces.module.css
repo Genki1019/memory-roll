@@ -1,0 +1,83 @@
+.deskGrain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: calc(var(--grain-opacity) * 1.6);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.paperGrain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.coverSheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(135deg, rgb(var(--light-ink) / 0.25), transparent 40%),
+    var(--grain);
+  opacity: 0.6;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.screenHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.screenLabel {
+  font-family: var(--font-label);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  color: var(--c-on-desk-soft);
+}
+
+.screenTitle {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.photoWindow {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 46 / 62;
+  overflow: hidden;
+  background: var(--c-photo-empty);
+}
+
+.photoWindow img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.flightOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-ui) + 20);
+  pointer-events: none;
+}
+
+.dashedRule {
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--c-pocket-edge);
+}

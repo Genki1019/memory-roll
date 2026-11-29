@@ -1,0 +1,166 @@
+.screen {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 30% 10%, var(--lcd-glow) 0%, var(--lcd-bg-mid) 70%),
+    var(--lcd-bg);
+  color: var(--lcd-ink);
+  font-family: var(--font-label);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  overflow: hidden;
+}
+
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgb(var(--light-ink) / 0.025) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+.preview {
+  position: absolute;
+  inset: 2cqh 2.5cqw;
+  display: grid;
+  place-items: center;
+}
+
+.cheki {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 54 / 86;
+  padding: 7% 6% 0;
+  border-radius: var(--radius-cheki);
+  background: linear-gradient(175deg, var(--c-frame-hi), var(--c-frame));
+  box-shadow: 0 2px 4px rgb(var(--dark-ink) / 0.4), 0 8px 18px rgb(var(--dark-ink) / 0.35);
+}
+
+.cheki[data-shape="landscape"] {
+  container-type: size;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.lying {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqh;
+  height: 100cqw;
+  padding: 5cqh 0 5cqh 6cqh;
+  border-radius: var(--radius-cheki);
+  background: linear-gradient(85deg, var(--c-frame-hi), var(--c-frame));
+  box-shadow: 0 2px 4px rgb(var(--dark-ink) / 0.4), 0 8px 18px rgb(var(--dark-ink) / 0.35);
+  translate: -50% -50%;
+  rotate: 90deg;
+}
+
+.photo {
+  composes: photoWindow from "../../styles/surfaces.module.css";
+}
+
+.lying .photo {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 62 / 46;
+}
+
+.status,
+.lcdFoot {
+  position: absolute;
+  left: 3cqw;
+  right: 3cqw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.status {
+  top: 2.5cqh;
+  font-size: 5.5cqw;
+  letter-spacing: 0.08em;
+}
+
+.lcdFoot {
+  bottom: 2.5cqh;
+  font-family: var(--font-body);
+  font-size: 5.5cqw;
+  letter-spacing: 0.08em;
+}
+
+.status > span,
+.lcdFoot > span {
+  padding: 0.6cqh 2.2cqw;
+  border-radius: var(--radius-control);
+  background: rgb(var(--lcd-badge) / 0.72);
+  box-shadow: 0 0 0 1px rgb(var(--light-ink) / 0.06);
+}
+
+.count {
+  font-family: var(--font-stamp);
+}
+
+.orientationBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6cqw;
+}
+
+.arrows {
+  font-size: 0.7em;
+  letter-spacing: -0.1em;
+  opacity: 0.7;
+}
+
+.orientation {
+  display: inline-block;
+  color: var(--lcd-accent);
+  font-weight: 700;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 8cqw;
+  line-height: 1.7;
+  letter-spacing: 0.12em;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.side {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 7cqw;
+  height: 12cqw;
+  translate: 0 -50%;
+  font-size: 4.5cqw;
+  color: var(--lcd-accent);
+  background: rgb(var(--lcd-badge) / 0.72);
+  box-shadow: 0 0 0 1px rgb(var(--light-ink) / 0.06);
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.sideLeft {
+  left: 0;
+  border-radius: 0 999px 999px 0;
+}
+
+.sideRight {
+  right: 0;
+  border-radius: 999px 0 0 999px;
+}

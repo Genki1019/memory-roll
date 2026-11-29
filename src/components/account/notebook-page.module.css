@@ -1,0 +1,147 @@
+.heading {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.sub {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--c-ink-soft);
+}
+
+.section,
+.form {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.section {
+  composes: dashedRule from "../../styles/surfaces.module.css";
+}
+
+.titleForm {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.field {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  color: var(--c-ink-soft);
+}
+
+.input,
+.link {
+  composes: input from "../../styles/controls.module.css";
+}
+
+.field .titleInput {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+.lines {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 48px;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-pocket-edge) 60%, transparent);
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.badge,
+.meta {
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  color: var(--c-ink-soft);
+}
+
+.badge {
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--c-ink-soft) 50%, transparent);
+  border-radius: var(--radius-cheki);
+  font-family: var(--font-stamp);
+  transform: rotate(-2deg);
+}
+
+.facts {
+  composes: dashedRule from "../../styles/surfaces.module.css";
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--c-ink-soft);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--c-ink);
+  word-break: break-all;
+}
+
+.note,
+.hint {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--c-ink-soft);
+}
+
+.hint {
+  font-size: var(--text-sm);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-base);
+  color: color-mix(in srgb, var(--c-accent) 75%, var(--c-ink));
+}
+
+.primary {
+  composes: primary from "../../styles/controls.module.css";
+}
+
+.small {
+  composes: small from "../../styles/controls.module.css";
+  justify-self: start;
+}
+
+.danger {
+  composes: danger from "../../styles/controls.module.css";
+  flex: none;
+}

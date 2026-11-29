@@ -1,0 +1,100 @@
+.sheet {
+  position: relative;
+  width: min(100%, 720px);
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-cheki);
+  background: var(--c-page);
+  box-shadow: var(--shadow-resting);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-4xl);
+  letter-spacing: 0.1em;
+}
+
+.note,
+.meta {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--c-ink-soft);
+}
+
+.group {
+  composes: dashedRule from "../../styles/surfaces.module.css";
+  display: grid;
+  gap: var(--space-2);
+}
+
+.groupName {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-pocket-edge) 60%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  font-weight: 400;
+  color: var(--c-ink-soft);
+}
+
+.mail {
+  word-break: break-all;
+  color: var(--c-ink-soft);
+}
+
+.badge {
+  margin-left: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--c-ink-soft);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-base);
+}
+
+.adminRow,
+.adminForm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.input {
+  composes: input from "../../styles/controls.module.css";
+  flex: 1;
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-base);
+  color: color-mix(in srgb, var(--c-accent) 75%, var(--c-ink));
+}
+
+.small {
+  composes: small from "../../styles/controls.module.css";
+  flex: none;
+}

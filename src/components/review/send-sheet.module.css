@@ -1,0 +1,162 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(var(--shadow-ink) / 0.32);
+}
+
+.sheet {
+  composes: paperGrain from "../../styles/surfaces.module.css";
+  position: relative;
+  width: min(100%, 480px);
+  max-height: 86dvh;
+  overflow-y: auto;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+  border-radius: 14px 14px 0 0;
+  background: var(--c-page);
+  box-shadow: var(--shadow-near), 0 -12px 32px rgb(var(--shadow-ink) / 0.16);
+  font-family: var(--font-body);
+  color: var(--c-ink);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.block {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  color: var(--c-ink-soft);
+}
+
+.note,
+.error {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--c-ink-soft);
+}
+
+.note a {
+  color: inherit;
+}
+
+.error {
+  color: color-mix(in srgb, var(--c-accent) 75%, var(--c-ink));
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.choice {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  min-height: 84px;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-cheki);
+  text-align: left;
+  font-family: var(--font-body);
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-desk) 45%, var(--c-page));
+  box-shadow: var(--shadow-contact);
+  rotate: -0.4deg;
+  transition: transform var(--dur-settle) var(--ease-press), box-shadow var(--dur-settle) ease-out;
+}
+
+.choice:nth-child(2) {
+  rotate: 0.5deg;
+}
+
+.choice[aria-pressed="true"] {
+  background: var(--c-frame);
+  box-shadow: var(--shadow-contact), var(--shadow-near), inset 0 0 0 2px color-mix(in srgb, var(--c-accent) 55%, transparent);
+  transform: translateY(-2px);
+}
+
+.choiceTitle {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.choiceText {
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--c-ink-soft);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-cheki);
+  font: var(--text-md) var(--font-body);
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-desk) 45%, var(--c-page));
+  box-shadow: var(--shadow-contact);
+  transition: transform var(--dur-press) var(--ease-press);
+}
+
+.chip[aria-pressed="true"] {
+  color: var(--c-on-accent);
+  background: var(--c-accent);
+  box-shadow: var(--shadow-contact), var(--shadow-near);
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.choice:active,
+.chip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .chip:hover,
+  .choice:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice,
+  .chip,
+  .ghost,
+  .primary {
+    transition: none;
+  }
+}
+
+.ghost {
+  composes: ghost from "../../styles/controls.module.css";
+}
+
+.primary {
+  composes: primary from "../../styles/controls.module.css";
+}
