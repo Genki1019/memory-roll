@@ -193,11 +193,11 @@ migrations/              D1 のテーブル（Better Auth の user/session/accou
 - `next dev` でも D1・R2 はローカル（`.wrangler/state`）で動く
 - 環境は3つ。検証環境は本番と Worker・D1・R2・Secrets を分け、定期実行は持たない。Cloudflare Access で開ける人を絞る
 
-| 環境 | Worker | D1 | R2 |
-| --- | --- | --- | --- |
-| ローカル | `next dev` | `.wrangler/state` | `.wrangler/state` |
+| 環境            | Worker              | D1                  | R2                         |
+| --------------- | ------------------- | ------------------- | -------------------------- |
+| ローカル        | `next dev`          | `.wrangler/state`   | `.wrangler/state`          |
 | 検証（staging） | memory-roll-staging | memory-roll-staging | memory-roll-photos-staging |
-| 本番 | memory-roll | memory-roll | memory-roll-photos |
+| 本番            | memory-roll         | memory-roll         | memory-roll-photos         |
 
 - ローカルと検証では、画面の上端に環境の色の帯（`EnvBanner`）を出し、タブのタイトルの頭に `[LOCAL]`・`[STAGING]` を付ける。判定は `src/lib/app-env.ts`（検証は `npm run deploy:staging` のビルドで `NEXT_PUBLIC_APP_ENV=staging` を渡す）。本番では出ない
 - 本番・検証の秘密情報は Cloudflare の Secrets に置く
