@@ -41,16 +41,17 @@ export async function removeAdmin(raw: string) {
 
 type MemberRow = { groupId: string; groupName: string; userId: string; name: string; email: string; role: "owner" | "member"; joinedAt: string };
 type InviteRow = { groupId: string; createdBy: string; expiresAt: string };
+type AddresseeRow = { groupId: string; id: string; name: string; createdBy: string; linkExpiresAt: string | null };
 
 export type AdminOverview = {
   admins: Admin[];
-  groups: { id: string; name: string; members: Omit<MemberRow, "groupId" | "groupName">[]; invites: Omit<InviteRow, "groupId">[] }[];
+  groups: { id: string; name: string; members: Omit<MemberRow, "groupId" | "groupName">[]; invites: Omit<InviteRow, "groupId">[]; addressees: Omit<AddresseeRow, "groupId">[] }[];
   loners: { userId: string; name: string; email: string }[];
 };
 
 export async function loadAdminOverview(): Promise<AdminOverview> {
   const now = new Date().toISOString();
-  const [members, invites, groups, loners] = await Promise.all([
+  const [members, invites, groups, loners, addressees] = await Promise.all([
     db()
       .prepare(
         'SELECT m.group_id AS groupId, g.name AS groupName, u.id AS userId, u.name, u.email, m.role, m.created_at AS joinedAt FROM active_memberships m JOIN groups g ON g.id = m.group_id JOIN "user" u ON u.id = m.user_id ORDER BY m.created_at',
@@ -64,6 +65,13 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
     db()
       .prepare('SELECT u.id AS userId, u.name, u.email FROM "user" u WHERE NOT EXISTS (SELECT 1 FROM active_memberships m WHERE m.user_id = u.id) ORDER BY u.createdAt')
       .all<AdminOverview["loners"][number]>(),
+    db()
+      .prepare(
+        `SELECT d.group_id AS groupId, d.id, d.name, u.name AS createdBy, CASE WHEN d.expires_at > ? THEN d.expires_at END AS linkExpiresAt
+         FROM addressees d JOIN "user" u ON u.id = d.created_by ORDER BY d.created_at`,
+      )
+      .bind(now)
+      .all<AddresseeRow>(),
   ]);
   return {
     groups: groups.results.map((g) => ({
@@ -72,6 +80,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
         .filter((m) => m.groupId === g.id)
         .map((m) => ({ userId: m.userId, name: m.name, email: m.email, role: m.role, joinedAt: m.joinedAt })),
       invites: invites.results.filter((i) => i.groupId === g.id).map((i) => ({ createdBy: i.createdBy, expiresAt: i.expiresAt })),
+      addressees: addressees.results.filter((d) => d.groupId === g.id).map((d) => ({ id: d.id, name: d.name, createdBy: d.createdBy, linkExpiresAt: d.linkExpiresAt })),
     })),
     loners: loners.results,
     admins: await listAdmins(),

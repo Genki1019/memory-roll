@@ -8,7 +8,7 @@ import * as invites from "@/app/api/groups/[id]/invites/route";
 import * as invite from "@/app/api/invites/[token]/route";
 import * as addressees from "@/app/api/groups/[id]/addressees/route";
 import * as addressee from "@/app/api/groups/[id]/addressees/[addresseeId]/route";
-import * as link from "@/app/api/groups/[id]/addressees/[addresseeId]/link/route";
+import * as link from "@/app/api/admin/addressees/[addresseeId]/link/route";
 import * as gift from "@/app/api/gifts/[token]/route";
 import type { User } from "@/lib/server/auth";
 import type { SavedAlbum } from "@/lib/saved-album";
@@ -16,6 +16,7 @@ import type { SavedAlbum } from "@/lib/saved-album";
 let owner: User;
 let member: User;
 let outsider: User;
+let admin: User;
 let groupId: string;
 let otherGroupId: string;
 
@@ -23,9 +24,9 @@ const newGroup = async (who: User, name: string) => (await as(who, async () => (
 const addAddressee = async (who: User, gid: string, name: string) =>
   as(who, () => addressees.POST(request("POST", `/api/groups/${gid}/addressees`, { name }), params({ id: gid })));
 const makeAddressee = async (who: User, gid: string, name: string) => (await (await addAddressee(who, gid, name)).json()).id as string;
-const issueLink = (who: User, gid: string, aid: string) =>
-  as(who, () => link.POST(request("POST", `/api/groups/${gid}/addressees/${aid}/link`), params({ id: gid, addresseeId: aid })));
-const tokenFor = async (who: User, gid: string, aid: string) => (await (await issueLink(who, gid, aid)).json()).token as string;
+const issueLink = (who: User, aid: string) => as(who, () => link.POST(request("POST", `/api/admin/addressees/${aid}/link`), params({ addresseeId: aid })));
+const revokeLink = (who: User, aid: string) => as(who, () => link.DELETE(request("DELETE", `/api/admin/addressees/${aid}/link`), params({ addresseeId: aid })));
+const tokenFor = async (aid: string) => ((await (await issueLink(admin, aid)).json()) as { token: string }).token;
 const claim = (who: User | null, token: string) => as(who, () => gift.POST(request("POST", `/api/gifts/${token}`), params({ token })));
 const post = async (who: User, gid: string, aud: Parameters<typeof albumForm>[1]) =>
   as(who, async () => albums.POST(await withLength(request("POST", "/api/albums", albumForm(gid, aud)))));
@@ -37,6 +38,8 @@ beforeAll(async () => {
   owner = await createUser("作成者");
   member = await createUser("メンバー");
   outsider = await createUser("グループ外");
+  admin = await createUser("管理者");
+  setEnv({ ADMIN_EMAILS: admin.email });
   groupId = await newGroup(owner, "卒業おめでとう");
   otherGroupId = await newGroup(outsider, "別");
   const { token } = await (await as(owner, () => invites.POST(request("POST", `/api/groups/${groupId}/invites`), params({ id: groupId })))).json();
@@ -84,15 +87,33 @@ describe("宛名に送ったアルバム", () => {
 });
 
 describe("受け取りリンク", () => {
-  it("リンクを作れるのはメンバーだけ", async () => {
+  it("リンクを作る・取り消すのは管理者だけ。グループの作成者やメンバーは 404", async () => {
     const aid = await makeAddressee(owner, groupId, "先輩C");
-    expect((await issueLink(outsider, groupId, aid)).status).toBe(404);
-    expect((await issueLink(member, groupId, aid)).status).toBe(201);
+    for (const who of [owner, member, outsider]) {
+      expect((await issueLink(who, aid)).status).toBe(404);
+      expect((await revokeLink(who, aid)).status).toBe(404);
+    }
+    expect((await issueLink(admin, aid)).status).toBe(201);
+    expect((await revokeLink(admin, aid)).status).toBe(204);
+  });
+
+  it("メンバーの宛名一覧にはリンクの有無も出さない", async () => {
+    const res = await as(member, () => addressees.GET(request("GET", `/api/groups/${groupId}/addressees`), params({ id: groupId })));
+    expect(JSON.stringify(await res.json())).not.toMatch(/token|expires|link/i);
+  });
+
+  it("すでにそのグループにいる人は受け取れない（他人宛てを読めない）", async () => {
+    const aid = await makeAddressee(owner, groupId, "先輩J");
+    const a = (await (await post(owner, groupId, { kind: "people", to: [aid] })).json()) as SavedAlbum;
+    const token = await tokenFor(aid);
+    expect((await claim(member, token)).status).toBe(404);
+    expect((await claim(owner, token)).status).toBe(404);
+    expect((await view(member, a)).status).toBe(404);
   });
 
   it("確認は宛名とグループ名だけを返す", async () => {
     const aid = await makeAddressee(owner, groupId, "先輩D");
-    const token = await tokenFor(owner, groupId, aid);
+    const token = await tokenFor(aid);
     const res = await as(null, () => gift.GET(request("GET", `/api/gifts/${token}`), params({ token })));
     expect(await res.json()).toEqual({ name: "先輩D", groupName: "卒業おめでとう" });
   });
@@ -103,7 +124,7 @@ describe("受け取りリンク", () => {
     const toMine = (await (await post(member, groupId, { kind: "people", to: [mine] })).json()) as SavedAlbum;
     const toOthers = (await (await post(owner, groupId, { kind: "people", to: [others] })).json()) as SavedAlbum;
     const toAll = (await (await post(owner, groupId, { kind: "group" })).json()) as SavedAlbum;
-    const token = await tokenFor(owner, groupId, mine);
+    const token = await tokenFor(mine);
     const senior = await createUser("先輩E");
 
     expect((await claim(null, token)).status).toBe(401);
@@ -120,16 +141,16 @@ describe("受け取りリンク", () => {
 
   it("作りなおすと古いリンクは使えない。取り消したリンクも使えない", async () => {
     const aid = await makeAddressee(owner, groupId, "先輩G");
-    const old = await tokenFor(owner, groupId, aid);
-    const fresh = await tokenFor(owner, groupId, aid);
+    const old = await tokenFor(aid);
+    const fresh = await tokenFor(aid);
     expect((await claim(outsider, old)).status).toBe(404);
-    expect((await as(member, () => link.DELETE(request("DELETE", "/x"), params({ id: groupId, addresseeId: aid })))).status).toBe(204);
+    expect((await revokeLink(admin, aid)).status).toBe(204);
     expect((await claim(outsider, fresh)).status).toBe(404);
   });
 
   it("期限が切れたリンクは使えない", async () => {
     const aid = await makeAddressee(owner, groupId, "先輩H");
-    const token = await tokenFor(owner, groupId, aid);
+    const token = await tokenFor(aid);
     await db().prepare("UPDATE addressees SET expires_at = ? WHERE id = ?").bind(new Date(Date.now() - 1000).toISOString(), aid).run();
     expect((await claim(outsider, token)).status).toBe(404);
   });
@@ -160,7 +181,7 @@ describe("受け取りリンクから来た新しい人にはログインのメ�
 
   it("有効なリンクなら送り、でたらめなリンクでは送らない", async () => {
     const aid = await makeAddressee(owner, groupId, "先輩I");
-    const token = await tokenFor(owner, groupId, aid);
+    const token = await tokenFor(aid);
     await ask("senior@example.test", `/gift/${token}`);
     await ask("faker@example.test", `/gift/${"a".repeat(43)}`);
     expect(sent).toEqual(["senior@example.test"]);

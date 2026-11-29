@@ -32,8 +32,8 @@
 | /api/groups/{グループ ID}/addressees                                 | GET       | 宛名取得 API(全件)                                           | 200 OK         |
 | /api/groups/{グループ ID}/addressees                                 | POST      | 宛名登録 API(1 件)                                           | 201 Created    |
 | /api/groups/{グループ ID}/addressees/{宛名 ID}                       | DELETE    | 宛名削除 API(1 件)                                           | 204 No Content |
-| /api/groups/{グループ ID}/addressees/{宛名 ID}/link                  | POST      | 受け取りリンク登録 API(1 件・作りなおし)                     | 201 Created    |
-| /api/groups/{グループ ID}/addressees/{宛名 ID}/link                  | DELETE    | 受け取りリンク削除 API(1 件)                                 | 204 No Content |
+| /api/admin/addressees/{宛名 ID}/link                                 | POST      | 受け取りリンク登録 API(1 件・作りなおし)                     | 201 Created    |
+| /api/admin/addressees/{宛名 ID}/link                                 | DELETE    | 受け取りリンク削除 API(1 件)                                 | 204 No Content |
 | /api/gifts/{受け取りトークン}                                        | GET       | 受け取りリンクの確認 API(宛名とグループ名だけ)               | 200 OK         |
 | /api/gifts/{受け取りトークン}                                        | POST      | 受け取り API(グループ参加と、宛名のアルバムを自分宛てに)     | 200 OK         |
 | /api/admin                                                           | GET       | 管理画面の中身の取得 API                                     | 200 OK         |
@@ -61,7 +61,7 @@
 | /api/invites/{招待トークン}                          | POST               | ログインした人                                                                                                     | 401・404      |
 | /api/groups/{グループ ID}/addressees                 | GET・POST          | メンバー（トークンは返さない）                                                                                     | 400・401・404 |
 | /api/groups/{グループ ID}/addressees/{宛名 ID}       | DELETE             | 作った人と作成者                                                                                                   | 401・404      |
-| /api/groups/{グループ ID}/addressees/{宛名 ID}/link  | POST・DELETE       | メンバー                                                                                                           | 401・404      |
+| /api/admin/addressees/{宛名 ID}/link                 | POST・DELETE       | 管理者                                                                                                             | 401・404      |
 | /api/gifts/{受け取りトークン}                        | GET                | だれでも（宛名とグループ名だけ返す）                                                                               | 404           |
-| /api/gifts/{受け取りトークン}                        | POST               | ログインした人（一度だけ）                                                                                         | 401・404      |
+| /api/gifts/{受け取りトークン}                        | POST               | ログインした人で、まだそのグループにいない人（一度だけ）                                                           | 401・404      |
 | /api/admin、/api/admin/admins、…/{メールアドレス}    | GET・POST・DELETE  | 管理者（ADMIN_EMAILS か、管理画面で足した人）。ADMIN_EMAILS の人と自分自身は外せない                               | 401・404・409 |
